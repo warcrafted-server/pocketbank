@@ -5,6 +5,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.8.0] - 2026-11-30
+
+### Añadido
+
+- Panel de opciones del juego, con `/pb options` o clic derecho en el botón del minimapa: mostrar u ocultar el botón del minimapa y los recuentos en el tooltip de los objetos.
+
 ## [0.7.0] - 2026-11-25
 
 ### Añadido

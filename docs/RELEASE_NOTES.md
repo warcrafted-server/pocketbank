@@ -1,3 +1,13 @@
+## 0.8.0 (2026-11-30) — English
+
+### Added
+- **Options panel** in the game options, opened with **/pb options** or a right click on the minimap button: show or hide the minimap button and the item counts in tooltips.
+
+## 0.8.0 (2026-11-30) — Español
+
+### Añadido
+- **Panel de opciones** en las opciones del juego, con **/pb options** o clic derecho en el botón del minimapa: mostrar u ocultar el botón del minimapa y los recuentos en el tooltip de los objetos.
+
 ## 0.7.0 (2026-11-25) — English
 
 ### Added
