@@ -17,11 +17,10 @@
 - English and Spanish.
 
 ## Coming next
-- An options panel.
 - Mail and guild bank.
 
 ## Commands
-**/pb** or **/pocketbank** opens or closes the window. **/pb reset** puts the window back in its default place. **/pb version** shows the version.
+**/pb** or **/pocketbank** opens or closes the window. **/pb options** opens the options (also a right click on the minimap button): hide the minimap button or the tooltip counts. **/pb reset** puts the window back in its default place. **/pb version** shows the version.
 
 ## License
 Free for non-commercial use (WNCL-1.0). Source: https://github.com/warcrafted-server/pocketbank
@@ -47,11 +46,10 @@ Free for non-commercial use (WNCL-1.0). Source: https://github.com/warcrafted-se
 - Español e inglés.
 
 ## Próximamente
-- Panel de opciones.
 - Correo y banco de hermandad.
 
 ## Comandos
-**/pb** o **/pocketbank** abre o cierra la ventana. **/pb reset** devuelve la ventana a su sitio por defecto. **/pb version** muestra la versión.
+**/pb** o **/pocketbank** abre o cierra la ventana. **/pb options** abre las opciones (también con clic derecho en el botón del minimapa): ocultar el botón del minimapa o los recuentos del tooltip. **/pb reset** devuelve la ventana a su sitio por defecto. **/pb version** muestra la versión.
 
 ## Licencia
 Gratis para uso no comercial (WNCL-1.0). Código: https://github.com/warcrafted-server/pocketbank

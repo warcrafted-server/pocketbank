@@ -4,7 +4,7 @@
 
 Addon para **WoW Forever** (Interface 16001) que muestra el contenido de tu banco, bolsas y equipo, también el de los demás personajes de tu cuenta, sin tener que visitar el banco. Alternativa moderna a BankItems, que ya no tiene soporte.
 
-> **Estado:** versión 0.7.0. Muestra el banco, las bolsas y el equipo de cada personaje, y en el tooltip de cada objeto cuántos tiene cada uno, y busca objetos en toda la cuenta; el resto llega en próximas versiones.
+> **Estado:** versión 0.8.0. Muestra el banco, las bolsas y el equipo de cada personaje, y en el tooltip de cada objeto cuántos tiene cada uno, y busca objetos en toda la cuenta; el resto llega en próximas versiones.
 
 ![Ventana de PocketBank](docs/img/capturas/PocketBank-0.2.0-personajes.png)
 
@@ -37,9 +37,12 @@ Desde la aplicación de CurseForge (elige tu instalación de Forever) o en https
 
 La ventana se puede arrastrar por el título o el fondo y recuerda su posición; `/pb reset` la devuelve a su sitio. El botón del minimapa se puede arrastrar alrededor del minimapa y recuerda su posición.
 
+En las opciones (`/pb options` o clic derecho en el botón del minimapa) puedes ocultar el botón del minimapa y quitar los recuentos del tooltip.
+
 | Orden | Qué hace |
 |---|---|
 | `/pb` o `/pocketbank` | Abre o cierra la ventana del banco |
+| `/pb options` | Abre el panel de opciones |
 | `/pb reset` | Devuelve la ventana a su sitio por defecto |
 | `/pb version` | Muestra la versión |
 | `/pb debug`, `/pb frames`, `/pb paperdoll` | Diagnóstico para soporte (se guarda al hacer `/reload`) |

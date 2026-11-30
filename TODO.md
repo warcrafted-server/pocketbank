@@ -4,7 +4,6 @@ La publicación es escalonada: una novedad probada en el juego por entrega. Cola
 
 ## Alta prioridad
 
-- Panel de opciones (hecho y probado, pendiente de publicar).
 - Borrar los datos de un personaje desde las opciones: el juego no avisa cuando se borra un personaje.
 - Correo de cada personaje con aviso de caducidad.
 
