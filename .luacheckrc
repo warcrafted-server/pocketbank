@@ -1,12 +1,15 @@
 std = "lua51"
 max_line_length = false
-ignore = { "211/ADDON" }
+ignore = { "211/ADDON", "212/self" }
 
 globals = {
     "PocketBankDB",
     "SLASH_POCKETBANK1",
     "SLASH_POCKETBANK2",
     "SlashCmdList",
+    "StaticPopupDialogs",
+    UISpecialFrames = { fields = {}, other_fields = true },
+    GameTooltip = { other_fields = true },
 }
 
 read_globals = {
@@ -18,19 +21,16 @@ read_globals = {
     "MoneyFrame_SetType",
     "MoneyFrame_Update",
     "C_Item",
-    "GameTooltip",
     "GetCoinTextureString",
     "HandleModifiedItemClick",
     "ITEM_QUALITY_COLORS",
     "SetPortraitTexture",
     "Settings",
-    "UISpecialFrames",
     "C_AddOns",
     "C_Bank",
     "C_Container",
     "C_Timer",
     "CreateFrame",
-    "GameTooltip",
     "TooltipDataProcessor",
     "ItemRefTooltip",
     "Minimap",
@@ -63,6 +63,36 @@ read_globals = {
     "IsInInstance",
     "IsInRaid",
     "issecretvalue",
+    "ACCEPT",
+    "ATTACHMENTS_MAX_RECEIVE",
+    "CANCEL",
+    "C_PlayerInfo",
+    "C_Texture",
+    "CharacterFrame",
+    "CreateSettingsButtonInitializer",
+    "CreateSettingsListSectionHeaderInitializer",
+    "GetInboxHeaderInfo",
+    "GetInboxItem",
+    "GetInboxItemLink",
+    "GetInboxNumItems",
+    "GetInventoryItemID",
+    "GetInventoryItemLink",
+    "GetInventoryItemQuality",
+    "GetInventoryItemTexture",
+    "GetInventorySlotInfo",
+    "GetMouseFoci",
+    "IsControlKeyDown",
+    "IsMetaKeyDown",
+    "LOCALIZED_CLASS_NAMES_MALE",
+    "MenuUtil",
+    "NO",
+    "SettingsPanel",
+    "StaticPopup_Show",
+    "Uniframe",
+    "UnitGUID",
+    "UnitRace",
+    "UnitSex",
+    "YES",
 }
 
 exclude_files = {

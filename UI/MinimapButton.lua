@@ -43,6 +43,13 @@ local function getSettings()
     return minimap
 end
 
+-- While Uniframe keeps the button, its option and ours are the same one.
+-- nil: Uniframe is not there or does not keep it.
+function MinimapButton:InUniframe(show)
+    local ask = type(Uniframe) == "table" and Uniframe.MinimapButton
+    if button and type(ask) == "function" then return ask(button, show) end
+end
+
 local function updatePosition()
     if not button or not Minimap then
         return
@@ -106,6 +113,10 @@ local function showTooltip(owner)
     GameTooltip:AddLine(PB.L.MINIMAP_TOOLTIP_LEFT, 1, 1, 1, true)
     GameTooltip:AddLine(PB.L.MINIMAP_TOOLTIP_RIGHT, 1, 1, 1, true)
     GameTooltip:AddLine(PB.L.MINIMAP_TOOLTIP_DRAG, 0.7, 0.7, 0.7, true)
+    for index, entry in ipairs(PB.MailScan and PB.MailScan.Expiring() or {}) do
+        if index == 1 then GameTooltip:AddLine(" ") end
+        GameTooltip:AddLine(PB.MailScan.ExpiringText(entry), 1, 0.35, 0.25, true)
+    end
     local version = PB.Updates and PB.Updates.Available()
     if version then
         GameTooltip:AddLine(" ")

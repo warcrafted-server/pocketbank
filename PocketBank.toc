@@ -10,7 +10,7 @@
 ## Author: WarCrafted
 ## Version: @project-version@
 ## X-License: WNCL-1.0
-## X-Website: https://github.com/warcrafted-server/pocketbank
+## X-Website: https://campfire.techmarc.es
 ## X-Curse-Project-ID: 1811209
 ## SavedVariables: PocketBankDB
 
@@ -24,10 +24,12 @@ Core/Updates.lua
 Modules/BankScan.lua
 Modules/BagScan.lua
 Modules/EquipScan.lua
+Modules/MailScan.lua
 Modules/Tooltip.lua
 Modules/Search.lua
 UI/BankWindow.lua
 UI/EquipmentView.lua
 UI/MinimapButton.lua
+UI/Web.lua
 UI/Options.lua
 Core/Debug.lua

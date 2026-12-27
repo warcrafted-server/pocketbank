@@ -25,3 +25,4 @@ CLAUDE.md
 AGENTS.md
 .claude/
 .agents/
+__pycache__/

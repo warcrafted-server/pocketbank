@@ -105,9 +105,9 @@ def toc_files():
     return files
 
 
-def boot():
+def boot(extra=""):
     lua = LuaRuntime(unpack_returned_tuples=True)
-    lua.execute(FAKE_CLIENT)
+    lua.execute(FAKE_CLIENT + extra)
     lua.execute("PB_NS = {}")
     loader = lua.eval("function(code, name) local f, err = loadstring(code, name); if not f then error(err) end; f('PocketBankDev', PB_NS) end")
     for rel in toc_files():
@@ -227,7 +227,7 @@ def main():
     check(lua.eval("PocketBankFrame.title") == "Banco de Abel", "reopening keeps the selected character")
 
     # 0.3.0: bags view
-    check(lua.eval("#PocketBankFrame.sideTabs") == 3, "bank, bags and equipment side tabs")
+    check(lua.eval("#PocketBankFrame.sideTabs") == 4, "bank, bags, equipment and mail side tabs")
     check(lua.eval("PocketBankFrame.sideTabs[1].selected.shown") is True, "bank tab selected by default")
     lua.execute("""
         PocketBankDB.chars["Player-6947-0000AAAA"].bags = { scanned = 1794871143, tabs = {
@@ -423,6 +423,51 @@ def main():
     check(lua.eval("PocketBankFrameSearchBox.shown") is False, "the search box is hidden in the equipment view")
     lua.execute("PocketBankFrame.sideTabs[1].scripts.OnClick()")
     check(lua.eval("PocketBankFrameSearchBox.shown") is True, "the search box is shown again in the bank")
+
+    # deleting a saved character
+    lua.execute("ROOT.radios[3].setSelected()")
+    check(lua.eval("PocketBankFrame.title") == "Banco de Zelda", "the character to delete is shown")
+    lua.execute("""
+        local box = PocketBankFrameSearchBox
+        box:SetText('dust')
+        box.scripts.OnTextChanged(box)
+    """)
+    check(lua.eval("PocketBankFrame.title") == "Búsqueda en la cuenta", "search mode before the delete")
+    check(lua.eval("PB_NS.DB.DeleteChar('Player-6947-0000AAAA')") is True, "deleting another character succeeds")
+    check(lua.eval("PocketBankDB.chars['Player-6947-0000AAAA']") is None,
+          "the deleted character leaves the saved data")
+    check(lua.eval("PocketBankFrameSearchBox.text or ''") == "", "the delete clears the search box")
+    check(lua.eval("PocketBankFrame.title") == "Banco de Charman",
+          "the window falls back to the logged-in character")
+    lua.execute("ROOT.radios = {}; DROPDOWN.menuGen(DROPDOWN, ROOT)")
+    check(lua.eval("#ROOT.radios") == 2, "the deleted character leaves the dropdown")
+    check(lua.eval("ROOT.radios[1].isSelected()") is True, "the logged-in character is selected again")
+
+    check(lua.eval("PB_NS.DB.DeleteChar('Player-6947-0000BBBB')") is True, "another character can be deleted")
+    check(lua.eval("PocketBankFrame.title") == "Banco de Charman",
+          "deleting a character that is not shown keeps the window as it was")
+    lua.execute("ROOT.radios = {}; DROPDOWN.menuGen(DROPDOWN, ROOT)")
+    check(lua.eval("#ROOT.radios") == 1, "the second deleted character leaves the dropdown")
+
+    check(lua.eval("PB_NS.DB.DeleteChar('Player-6947-011E3126')") is False,
+          "the logged-in character cannot be deleted")
+    check(lua.eval("PocketBankDB.chars['Player-6947-011E3126'] ~= nil") is True, "its saved data is kept")
+    check(lua.eval("PB_NS.DB.DeleteChar('Player-6947-0000ZZZZ')") is False, "an unknown character is refused")
+    check(lua.eval("PB_NS.DB.DeleteChar(nil)") is False, "a missing key is refused")
+    remaining = lua.eval("(function() local n = 0 for _ in pairs(PocketBankDB.chars) do n = n + 1 end return n end)()")
+    check(remaining == 1, f"only the logged-in character remains (got {remaining})")
+    check(lua.eval("PocketBankFrame.title") == "Banco de Charman", "a refused delete leaves the window alone")
+
+    # The portrait is a snapshot: it is taken on opening, not on every refresh.
+    lua.execute("""
+        SHOTS = 0
+        PocketBankFrame.SetPortraitToUnit = function() SHOTS = SHOTS + 1 end
+        PocketBankFrame:Hide()
+        PB_NS.ToggleWindow()
+        PB_NS.UI.BankWindow:Refresh()
+        PB_NS.UI.BankWindow:Refresh()
+    """)
+    check(lua.eval("SHOTS") == 1, "the portrait is taken once per opening")
 
     if failures:
         print(f"\n{len(failures)} check(s) failed")

@@ -20,6 +20,7 @@ local SIDE_TAB_SIZE = 55
 local SIDE_TAB_STEP = SIDE_TAB_SIZE + 5
 local CHEST_ICON = 8197077 -- icon of the client's own bank side tab
 local BAG_ICON = "Interface\\Icons\\INV_Misc_Bag_08"
+local MAIL_ICON = "Interface\\Icons\\INV_Letter_15"
 local EQUIPMENT_ICON = "Interface\\Icons\\INV_Helmet_03"
 local QUALITY_BORDER = 130839
 local SLOT_HIGHLIGHT = 130718
@@ -39,6 +40,8 @@ local VIEWS = {
     { key = "bags", icon = BAG_ICON, label = "BAGS", title = "BAGS_TITLE",
       empty = "NO_BAG_DATA", emptyOther = "NO_BAG_DATA_OTHER", slotAtlas = "bags-item-slot64" },
     { key = "equipment", icon = EQUIPMENT_ICON, label = "EQUIPMENT", paperdoll = true },
+    { key = "mail", icon = MAIL_ICON, label = "MAIL", title = "MAIL_TITLE", mail = true,
+      empty = "NO_MAIL_DATA", emptyOther = "NO_MAIL_DATA_OTHER", slotAtlas = "bags-item-slot64" },
 }
 local view = VIEWS[1]
 
@@ -70,6 +73,12 @@ local function slotOnEnter(self)
     if not self.link or not GameTooltip then return end
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
     pcall(GameTooltip.SetHyperlink, GameTooltip, self.link)
+    if self.expires then
+        if self.sender then GameTooltip:AddLine(string.format(L.MAIL_FROM, self.sender), 1, 1, 1) end
+        local soon = PB.MailScan.IsSoon(self.expires)
+        GameTooltip:AddLine(string.format(L.MAIL_EXPIRES, PB.MailScan.TimeLeft(self.expires)),
+            1, soon and 0.35 or 0.82, soon and 0.25 or 0)
+    end
     GameTooltip:Show()
 end
 
@@ -135,6 +144,11 @@ local function createSlot(parent, index)
     count:SetJustifyH("RIGHT")
     slot.count = count
 
+    local days = slot:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
+    days:SetPoint("TOPLEFT", 2, -3)
+    days:SetTextColor(1, 0.35, 0.25)
+    slot.days = days
+
     local highlight = slot:CreateTexture(nil, "HIGHLIGHT")
     highlight:SetAllPoints()
     highlight:SetTexture(SLOT_HIGHLIGHT)
@@ -153,7 +167,13 @@ local function createSlot(parent, index)
 end
 
 local function fillSlot(slot, item)
-    slot.link = item and item.link or nil
+    slot.link = item and (item.link or "item:" .. item.id) or nil
+    slot.sender = item and item.sender or nil
+    slot.expires = item and item.expires or nil
+    -- Only the mail that is about to expire carries its days over the icon.
+    local soon = slot.expires and PB.MailScan.IsSoon(slot.expires)
+    slot.days:SetText(soon and string.format(L.DAYS_SHORT,
+        math.max(0, math.floor((slot.expires - time()) / 86400))) or "")
     if not item then
         slot.icon:SetTexture(nil)
         slot.count:SetText("")
@@ -217,6 +237,28 @@ local function createSearchBox()
     return box
 end
 
+local function createOptionsButton()
+    local button = CreateFrame("Button", nil, frame)
+    button:SetSize(20, 20)
+    button:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -22, -33)
+    local gear = button:CreateTexture(nil, "ARTWORK")
+    gear:SetSize(17, 18)
+    gear:SetPoint("CENTER")
+    setAtlas(gear, "questlog-icon-setting")
+    local hover = button:CreateTexture(nil, "HIGHLIGHT")
+    hover:SetAllPoints(gear)
+    setAtlas(hover, "questlog-icon-setting")
+    hover:SetBlendMode("ADD")
+    button:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(L.OPTIONS, 1, 1, 1)
+        GameTooltip:Show()
+    end)
+    button:SetScript("OnLeave", slotOnLeave)
+    button:SetScript("OnClick", function() PB.UI.Options.Open() end)
+    return button
+end
+
 -- Side tabs -------------------------------------------------------------
 
 local function createSideTab(index, def)
@@ -233,6 +275,14 @@ local function createSideTab(index, def)
     icon:SetSize(SIDE_TAB_SIZE - 20, SIDE_TAB_SIZE - 20)
     icon:SetPoint("CENTER", -2, 0)
     icon:SetTexture(def.icon)
+    icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    if type(tab.CreateMaskTexture) == "function" and C_Texture and C_Texture.GetAtlasInfo
+        and C_Texture.GetAtlasInfo("common-sidetab-mask") then
+        local mask = tab:CreateMaskTexture()
+        mask:SetPoint("CENTER")
+        mask:SetAtlas("common-sidetab-mask", true)
+        icon:AddMaskTexture(mask)
+    end
 
     local selected = tab:CreateTexture(nil, "OVERLAY")
     selected:SetPoint("CENTER")
@@ -428,6 +478,7 @@ local function create()
     for index, def in ipairs(VIEWS) do frame.sideTabs[index] = createSideTab(index, def) end
     frame.selector = createSelector()
     frame.searchBox = createSearchBox()
+    frame.optionsButton = createOptionsButton()
 
     local divider = frame:CreateTexture(nil, "ARTWORK")
     setAtlas(divider, "bank-divider")
@@ -437,6 +488,7 @@ local function create()
     local scanned = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     scanned:SetPoint("TOPLEFT", divider, "BOTTOMLEFT", 8, -10)
     scanned:SetJustifyH("LEFT")
+    scanned:SetSpacing(4)
     frame.scanned = scanned
 
     -- The slots are child frames, so the message needs a frame above them.
@@ -464,6 +516,10 @@ local function create()
         edge:SetSize(178, 19)
         edge:SetPoint("LEFT", footer, "LEFT", 0, 0)
     end
+    local moneyLabel = footer:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    moneyLabel:SetPoint("RIGHT", footer, "LEFT", -6, 0)
+    moneyLabel:SetText(L.MAIL_MONEY)
+    frame.moneyLabel = moneyLabel
     local okMoney, moneyFrame = pcall(CreateFrame, "Frame", FRAME_NAME .. "Money", footer, "SmallMoneyFrameTemplate")
     if okMoney and moneyFrame and type(MoneyFrame_Update) == "function" then
         moneyFrame:SetPoint("RIGHT", footer, "RIGHT", 0, 0)
@@ -490,8 +546,15 @@ local function setTitle(text)
     if title then title:SetText(text) end
 end
 
+-- Each portrait of the player is a new snapshot of the model in its current
+-- pose, so it is only taken when the character shown changes, when the window
+-- opens and when the client renews its own portraits.
+local portraitOf
+
 local function setPortrait(char)
     local isPlayer = char and PB.DB and char.guid == PB.DB.GetCharKey()
+    if isPlayer and portraitOf == char.guid then return end
+    portraitOf = isPlayer and char.guid or nil
     if isPlayer and type(frame.SetPortraitToUnit) == "function" and pcall(frame.SetPortraitToUnit, frame, "player") then
         return
     end
@@ -554,6 +617,8 @@ function BankWindow:Refresh()
     local paperdoll = view.paperdoll and equipmentView ~= nil
     for _, part in ipairs(frame.gridParts) do part:SetShown(not paperdoll) end
     if frame.searchBox then frame.searchBox:SetShown(not paperdoll) end
+    frame.optionsButton:SetShown(not paperdoll)
+    frame.moneyLabel:SetShown(view.mail == true)
     if paperdoll then
         for _, slot in ipairs(slots) do slot:Hide() end
         frame.notice:Hide()
@@ -592,19 +657,36 @@ function BankWindow:Refresh()
     setTitle(char and char.name and string.format(L[view.title], char.name) or L[view.label])
 
     local items, total = flatten(tabs)
-    layout(total)
+    -- The mailbox has no size of its own: its items fill the usual grid.
+    layout(view.mail and math.max(total, COLUMNS * ROWS) or total)
     for i, slot in ipairs(slots) do fillSlot(slot, items[i]) end
 
-    frame.notice:SetShown(total == 0)
-    if total > 0 then
+    local amount = char and char.money
+    local lastScan = section and string.format(L.LAST_SCANNED, date(L.DATE_FORMAT, section.scanned or 0)) or ""
+    local filled = total > 0
+    if view.mail then
+        local first
+        amount, first = PB.MailScan.Summary(char)
+        filled = first ~= nil
+        if first then
+            local left = PB.MailScan.TimeLeft(first)
+            if PB.MailScan.IsSoon(first) then left = "|cffff5940" .. left .. "|r" end
+            lastScan = lastScan .. "\n" .. string.format(L.MAIL_FIRST_EXPIRES, left)
+        end
+        frame.footer:SetShown(amount > 0)
+    end
+    frame.notice:SetShown(not filled)
+    if filled then
         frame.empty:SetText("")
-        frame.scanned:SetText(string.format(L.LAST_SCANNED, date(L.DATE_FORMAT, section.scanned or 0)))
+        frame.scanned:SetText(lastScan)
+    elseif view.mail and section then
+        frame.empty:SetText(L.MAIL_EMPTY)
+        frame.scanned:SetText(lastScan)
     else
         frame.empty:SetText(isPlayer and L[view.empty] or L[view.emptyOther])
         frame.scanned:SetText("")
     end
 
-    local amount = char and char.money
     if frame.moneyFrame then
         frame.moneyFrame:SetShown(amount ~= nil)
         if amount then pcall(MoneyFrame_Update, frame.moneyFrame, amount, true) end
@@ -621,6 +703,8 @@ function BankWindow:Show(key)
         return
     end
     charKey = key
+    PB.MailScan.Purge()
+    portraitOf = nil
     self:Refresh()
     frame:Show()
 end
@@ -642,4 +726,24 @@ local function refreshIfShown()
 end
 PB.RegisterCallback("BANK_SCANNED", refreshIfShown)
 PB.RegisterCallback("BAGS_SCANNED", refreshIfShown)
+PB.RegisterCallback("MAIL_SCANNED", refreshIfShown)
 PB.RegisterCallback("EQUIPMENT_SCANNED", refreshIfShown)
+PB.RegisterCallback("CHAR_DELETED", function(key)
+    -- The deleted character cannot stay on screen, so the window returns to
+    -- the logged-in one, as selecting a character does.
+    if charKey ~= nil and key == charKey then
+        charKey = nil
+        clearSearch()
+    end
+    refreshIfShown()
+end)
+
+local portraitEvents = CreateFrame("Frame")
+for _, event in ipairs({ "UNIT_PORTRAIT_UPDATE", "PORTRAITS_UPDATED" }) do
+    pcall(portraitEvents.RegisterEvent, portraitEvents, event)
+end
+portraitEvents:SetScript("OnEvent", function(_, event, unit)
+    if event == "UNIT_PORTRAIT_UPDATE" and unit ~= "player" then return end
+    portraitOf = nil
+    if frame and frame:IsShown() then setPortrait(currentChar()) end
+end)
