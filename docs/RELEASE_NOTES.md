@@ -1,3 +1,33 @@
+## 0.10.0 (2026-12-28) — English
+
+### Added
+- **The mail of every character:** a new tab with the items and gold waiting in each mailbox, who sent them and when they expire. Visit a mailbox once to save it. Cash on delivery is left out: it is not yours yet.
+- **Expiry warning:** one line in the chat when you log in, and in the minimap button tooltip, if the mail of any of your characters expires in three days or less. You can turn it off in the options.
+- Item tooltips and the account search now count the mail too.
+- **Delete a character** you no longer play, from the options.
+- A gear in the window opens the options. From there you can open the window, put it back in its place and see what is coming.
+
+### Changed
+- If you use Uniframe, showing or hiding the minimap button is now the same option in both addons.
+
+### Fixed
+- Your character's portrait in the window no longer goes wrong when you change tabs.
+
+## 0.10.0 (2026-12-28) — Español
+
+### Añadido
+- **El correo de cada personaje:** una pestaña nueva con los objetos y el dinero que esperan en cada buzón, quién los manda y cuándo caducan. Visita un buzón una vez para guardarlo. El contra reembolso no se incluye: todavía no es tuyo.
+- **Aviso de caducidad:** una línea en el chat al entrar al juego, y en el tooltip del botón del minimapa, si el correo de alguno de tus personajes caduca en tres días o menos. Se puede quitar en las opciones.
+- El tooltip de los objetos y el buscador de la cuenta también cuentan el correo.
+- **Borrar un personaje** que ya no uses, desde las opciones.
+- Una rueda en la ventana abre las opciones. Desde ahí se abre la ventana, se devuelve a su sitio y se ve lo que viene.
+
+### Cambiado
+- Si usas Uniframe, mostrar u ocultar el botón del minimapa es ahora la misma opción en los dos addons.
+
+### Corregido
+- El retrato de tu personaje en la ventana ya no se estropea al cambiar de pestaña.
+
 ## 0.9.0 (2026-12-27) — English
 
 ### Added
