@@ -504,7 +504,7 @@ local function setPortrait(char)
         and pcall(frame.SetPortraitToClassIcon, frame, char.class) then
         return
     end
-    local asset = "Interface\\AddOns\\" .. ADDON .. "\\Media\\logo"
+    local asset = "Interface\\AddOns\\" .. ADDON .. "\\Media\\Icon"
     if type(frame.SetPortraitToAsset) == "function" then pcall(frame.SetPortraitToAsset, frame, asset) end
 end
 

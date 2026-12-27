@@ -6,7 +6,7 @@ local MinimapButton = {}
 PB.UI.MinimapButton = MinimapButton
 
 local BUTTON_NAME = "PocketBankMinimapButton"
-local ICON = "Interface\\AddOns\\" .. ADDON .. "\\Media\\logo"
+local ICON = "Interface\\AddOns\\" .. ADDON .. "\\Media\\MinimapIcon"
 local BORDER = "Interface\\Minimap\\MiniMap-TrackingBorder"
 local BACKGROUND = "Interface\\Minimap\\UI-Minimap-Background"
 local HIGHLIGHT = "Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight"

@@ -22,7 +22,7 @@ ALL_LUA = sorted(
     for path in (ROOT / folder).glob("*.lua")
 )
 
-ICON = "Interface\\AddOns\\{}\\Media\\logo"
+ICON = "Interface\\AddOns\\{}\\Media\\MinimapIcon"
 
 HARNESS = r"""
 PB = {}
