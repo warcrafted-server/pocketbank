@@ -2,19 +2,19 @@
 
 [English](README.en.md)
 
-Addon para **WoW Forever** (Interface 16001) que muestra el contenido de tu banco, bolsas y equipo, también el de los demás personajes de tu cuenta, sin tener que visitar el banco. Alternativa moderna a BankItems, que ya no tiene soporte.
+Addon para **WoW Forever** (Interface 16001) que muestra el banco, las bolsas, el equipo y el correo de tu personaje, y también los de los demás personajes de tu cuenta, sin tener que visitar el banco. Alternativa moderna a BankItems, que ya no tiene soporte.
 
-> **Estado:** versión 0.9.0. Muestra el banco, las bolsas y el equipo de cada personaje, y en el tooltip de cada objeto cuántos tiene cada uno, y busca objetos en toda la cuenta; el resto llega en próximas versiones.
+> **Estado:** versión 0.10.0. Las novedades llegan en actualizaciones pequeñas y periódicas.
 
-![Ventana de PocketBank](docs/img/capturas/PocketBank-0.2.0-personajes.png)
+![Banco de un personaje](docs/img/capturas/PocketBank-0.10.0-banco.png)
 
-![Bolsas en PocketBank](docs/img/capturas/PocketBank-0.3.0-bolsas.png)
+![Cuántos tiene cada personaje de un objeto](docs/img/capturas/PocketBank-0.10.0-recuento.png)
 
-![Equipo en PocketBank](docs/img/capturas/PocketBank-0.4.0-equipo.png)
+![Correo de un personaje, con su caducidad](docs/img/capturas/PocketBank-0.10.0-correo-tooltip.png)
 
-![Tooltip con lo que tiene cada personaje](docs/img/capturas/PocketBank-0.5.0-tooltip.png)
+![Equipo de un personaje](docs/img/capturas/PocketBank-0.10.0-equipo.png)
 
-![Buscador de objetos de toda la cuenta](docs/img/capturas/PocketBank-0.7.0-buscador.png)
+![Buscador de toda la cuenta](docs/img/capturas/PocketBank-0.10.0-buscar.png)
 
 ## Requisitos
 
@@ -26,28 +26,25 @@ Desde la aplicación de CurseForge (elige tu instalación de Forever) o en https
 
 ## Uso
 
-1. Visita el banco una vez: PocketBank guarda su contenido y lo dice en el chat («Banco guardado (N objetos)»). Se vuelve a guardar cada vez que lo abres.
-2. Desde cualquier sitio, pulsa el botón del minimapa o escribe `/pb` para abrir o cerrar la ventana del banco. `Esc` también la cierra.
-3. Para ver tus bolsas, pulsa la pestaña de la bolsa, a la derecha de la ventana. Se guardan solas al entrar al juego y cada vez que cambian (mochila, bolsas y bolsa de profesión; el llavero no).
-4. Para ver tu equipo, pulsa la pestaña del casco: muestra una copia de la hoja de personaje. Se guarda solo al entrar al juego y cada vez que cambias de equipo. El modelo 3D sale en el personaje conectado y en los de su misma raza y sexo; con otras razas el juego no permite cargarlo.
-5. Para ver el banco, las bolsas o el equipo de otro personaje, elígelo en el desplegable de arriba de la ventana. Cada personaje tiene que haber visitado el banco (para el banco) o haber entrado al juego (para las bolsas y el equipo) una vez.
-6. Pasa el ratón por un objeto para ver su tooltip; Mayús + clic lo enlaza en el chat.
-7. En cualquier parte del juego (bolsas, chat, vendedores, subasta…), el tooltip de un objeto indica cuántos tiene cada personaje de tu cuenta, repartidos entre banco, bolsas y equipo, y el total si lo tienen varios.
-8. Para encontrar un objeto, escribe parte de su nombre en la caja de búsqueda de la ventana (vistas de banco y bolsas): salen los que coinciden en el banco, las bolsas y el equipo de todos los personajes, uno por objeto con el total (hasta 80). Cambiar de pestaña o de personaje, o cerrar la ventana, borra la búsqueda.
+1. Con cada personaje, visita una vez el banco y un buzón: PocketBank guarda lo que hay, y lo vuelve a guardar cada vez que los abres. Las bolsas y el equipo se guardan solos (el llavero no).
+2. Haz clic en el botón del minimapa para abrir o cerrar la ventana, estés donde estés. `Esc` también la cierra.
+3. Elige un personaje en el desplegable de arriba y usa las pestañas de la derecha: banco, bolsas, equipo y correo.
+4. En el correo, los objetos a los que les quedan tres días o menos llevan los días encima. Al pasar el ratón se ve quién lo manda y cuándo caduca, y debajo está el dinero que espera. Lo que llega contra reembolso no se incluye.
+5. Al entrar al juego, una línea en el chat avisa si el correo de alguno de tus personajes caduca en tres días o menos. También se ve al pasar el ratón por el botón del minimapa.
+6. En cualquier parte del juego (bolsas, chat, vendedores, subasta…), el tooltip de un objeto indica cuántos tiene cada personaje y dónde, y el total si lo tienen varios. Mayús + clic en la ventana lo enlaza en el chat.
+7. Para encontrar un objeto, escribe parte de su nombre en la caja de búsqueda: salen los que coinciden en toda la cuenta, uno por objeto con el total (hasta 80).
 
-La ventana se puede arrastrar por el título o el fondo y recuerda su posición; `/pb reset` la devuelve a su sitio. El botón del minimapa se puede arrastrar alrededor del minimapa y recuerda su posición.
+El modelo 3D del equipo sale en el personaje conectado y en los de su misma raza y sexo; con otras razas el juego no permite cargarlo.
 
-En las opciones (`/pb options` o clic derecho en el botón del minimapa) puedes ocultar el botón del minimapa, quitar los recuentos del tooltip y quitar el aviso de versión nueva.
+La ventana y el botón del minimapa se pueden arrastrar y recuerdan su posición.
+
+### Opciones
+
+Haz clic en la rueda de la ventana, clic derecho en el botón del minimapa o abre Esc → Opciones → AddOns → PocketBank. Ahí puedes devolver la ventana a su sitio, ocultar el botón del minimapa, quitar los recuentos del tooltip y los avisos, y borrar los datos de un personaje que ya no uses.
 
 Una flecha dorada en el botón del minimapa avisa de que hay una versión más nueva. Los addons no pueden conectarse a internet: PocketBank se entera por los jugadores de tu hermandad o de tu grupo que ya la tienen. Solo envía su nombre y su versión.
 
-| Orden | Qué hace |
-|---|---|
-| `/pb` o `/pocketbank` | Abre o cierra la ventana del banco |
-| `/pb options` | Abre el panel de opciones |
-| `/pb reset` | Devuelve la ventana a su sitio por defecto |
-| `/pb version` | Muestra la versión |
-| `/pb debug`, `/pb frames`, `/pb paperdoll` | Diagnóstico para soporte (se guarda al hacer `/reload`) |
+Para diagnóstico quedan `/pb debug`, `/pb frames` y `/pb paperdoll`, que se guardan al hacer `/reload`.
 
 ## Desarrollo
 
@@ -66,4 +63,4 @@ Las copias y los forks deben conservar esta atribución y enlazar a https://gith
 
 Este proyecto no contiene material de terceros.
 
-Web: https://portal.warcrafted.com/
+Web: https://campfire.techmarc.es/pocketbank

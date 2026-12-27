@@ -2,19 +2,19 @@
 
 [Español](README.md)
 
-Addon for **WoW Forever** (Interface 16001) that shows the contents of your bank, bags and equipment, including those of the other characters on your account, without visiting the bank. A modern alternative to BankItems, which is no longer supported.
+Addon for **WoW Forever** (Interface 16001) that shows the bank, bags, gear and mail of your character, and those of the other characters on your account, without visiting the bank. A modern alternative to BankItems, which is no longer supported.
 
-> **Status:** version 0.9.0. It shows the bank, bags and equipment of every character, and in every item tooltip how many each one holds, and searches items across the account; the rest arrives in the next versions.
+> **Status:** version 0.10.0. New features arrive in small, regular updates.
 
-![PocketBank window](docs/img/capturas/PocketBank-0.2.0-personajes.png)
+![Bank of a character](docs/img/capturas/PocketBank-0.10.0-banco.png)
 
-![Bags in PocketBank](docs/img/capturas/PocketBank-0.3.0-bolsas.png)
+![How many of an item each character has](docs/img/capturas/PocketBank-0.10.0-recuento.png)
 
-![Equipment in PocketBank](docs/img/capturas/PocketBank-0.4.0-equipo.png)
+![Mail of a character, with its expiry](docs/img/capturas/PocketBank-0.10.0-correo-tooltip.png)
 
-![Tooltip with what each character holds](docs/img/capturas/PocketBank-0.5.0-tooltip.png)
+![Gear of a character](docs/img/capturas/PocketBank-0.10.0-equipo.png)
 
-![Account-wide item search](docs/img/capturas/PocketBank-0.7.0-buscador.png)
+![Account-wide search](docs/img/capturas/PocketBank-0.10.0-buscar.png)
 
 ## Requirements
 
@@ -26,28 +26,25 @@ From the CurseForge app (select your Forever installation) or at https://www.cur
 
 ## Usage
 
-1. Visit the bank once: PocketBank saves its contents and says so in the chat ("Bank saved (N items)"). It saves again every time you open it.
-2. From anywhere, click the minimap button or type `/pb` to open or close the bank window. `Esc` also closes it.
-3. To see your bags, click the bag tab on the right of the window. They are saved automatically when you log in and whenever they change (backpack, bags and profession bag; not the keyring).
-4. To see your equipment, click the helmet tab: it shows a copy of the character sheet. It is saved automatically when you log in and whenever you change gear. The 3D model is shown for the logged-in character and for others of the same race and sex; for other races the game does not allow loading it.
-5. To see another character's bank, bags or equipment, pick it in the dropdown at the top of the window. Each character must have visited the bank (for the bank) or logged in (for the bags and equipment) once.
-6. Hover an item to see its tooltip; Shift + click links it in chat.
-7. Anywhere in the game (bags, chat, vendors, auction house…), an item's tooltip shows how many each character of your account holds, split between bank, bags and equipment, and the total when several hold it.
-8. To find an item, type part of its name in the search box of the window (bank and bags views): it shows the matches from the bank, bags and equipment of every character, one per item with its total (up to 80). Changing tab or character, or closing the window, clears the search.
+1. With each character, visit the bank and a mailbox once: PocketBank saves what is there, and saves it again every time you open them. Bags and gear save themselves (not the keyring).
+2. Click the minimap button to open or close the window, wherever you are. `Esc` also closes it.
+3. Pick a character in the dropdown at the top and use the tabs on the right: bank, bags, gear and mail.
+4. In the mail, items with three days or less show the days on top. Hover one to see who sent it and when it expires; the gold waiting is below. Cash on delivery is left out.
+5. When you log in, one line in the chat warns you if the mail of any of your characters expires in three days or less. You also see it when you hover the minimap button.
+6. Anywhere in the game (bags, chat, vendors, auction house…), an item's tooltip shows how many each character has and where, and the total when several have it. Shift + click in the window links it in chat.
+7. To find an item, type part of its name in the search box: it shows the matches of the whole account, one per item with its total (up to 80).
 
-The window can be dragged by its title or background and remembers its position; `/pb reset` puts it back. The minimap button can be dragged around the minimap and remembers its position.
+The 3D model of the gear is shown for the logged-in character and for others of the same race and sex; for other races the game does not allow loading it.
 
-In the options (`/pb options` or a right click on the minimap button) you can hide the minimap button, turn off the tooltip counts and turn off the new version notice.
+The window and the minimap button can be dragged and remember their position.
+
+### Options
+
+Click the gear in the window, right-click the minimap button or open Esc → Options → AddOns → PocketBank. There you can put the window back in its place, hide the minimap button, turn off the tooltip counts and the warnings, and delete the data of a character you no longer play.
 
 A gold arrow on the minimap button tells you there is a newer version. Addons cannot reach the internet: PocketBank finds out from players in your guild or in your group who already have it. It only sends its name and version.
 
-| Command | What it does |
-|---|---|
-| `/pb` or `/pocketbank` | Opens or closes the bank window |
-| `/pb options` | Opens the options panel |
-| `/pb reset` | Puts the window back in its default place |
-| `/pb version` | Shows the version |
-| `/pb debug`, `/pb frames`, `/pb paperdoll` | Diagnostics for support (saved on `/reload`) |
+For diagnostics there are `/pb debug`, `/pb frames` and `/pb paperdoll`, saved on `/reload`.
 
 ## Credits and license
 
@@ -62,4 +59,4 @@ Copies and forks must keep this attribution and link to https://github.com/warcr
 
 This project contains no third-party material.
 
-Web: https://portal.warcrafted.com/
+Web: https://campfire.techmarc.es/pocketbank

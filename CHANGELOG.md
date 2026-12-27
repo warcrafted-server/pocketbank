@@ -5,6 +5,24 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.10.0] - 2026-12-28
+
+### Añadido
+
+- **El correo de cada personaje:** una pestaña nueva con los objetos y el dinero que esperan en cada buzón, quién los manda y cuándo caducan. Visita un buzón una vez para guardarlo. El contra reembolso no se incluye: todavía no es tuyo.
+- **Aviso de caducidad:** una línea en el chat al entrar al juego, y en el tooltip del botón del minimapa, si el correo de alguno de tus personajes caduca en tres días o menos. Se puede quitar en las opciones.
+- El tooltip de los objetos y el buscador de la cuenta también cuentan el correo.
+- **Borrar un personaje** que ya no uses, desde las opciones.
+- Una rueda en la ventana abre las opciones. Desde ahí se abre la ventana, se devuelve a su sitio y se ve lo que viene.
+
+### Cambiado
+
+- Si usas Uniframe, mostrar u ocultar el botón del minimapa es ahora la misma opción en los dos addons.
+
+### Corregido
+
+- El retrato de tu personaje en la ventana ya no se estropea al cambiar de pestaña.
+
 ## [0.9.0] - 2026-12-27
 
 ### Añadido
