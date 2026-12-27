@@ -458,6 +458,17 @@ def main():
     check(remaining == 1, f"only the logged-in character remains (got {remaining})")
     check(lua.eval("PocketBankFrame.title") == "Banco de Charman", "a refused delete leaves the window alone")
 
+    # The portrait is a snapshot: it is taken on opening, not on every refresh.
+    lua.execute("""
+        SHOTS = 0
+        PocketBankFrame.SetPortraitToUnit = function() SHOTS = SHOTS + 1 end
+        PocketBankFrame:Hide()
+        PB_NS.ToggleWindow()
+        PB_NS.UI.BankWindow:Refresh()
+        PB_NS.UI.BankWindow:Refresh()
+    """)
+    check(lua.eval("SHOTS") == 1, "the portrait is taken once per opening")
+
     if failures:
         print(f"\n{len(failures)} check(s) failed")
         return 1

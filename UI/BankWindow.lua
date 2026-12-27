@@ -546,8 +546,15 @@ local function setTitle(text)
     if title then title:SetText(text) end
 end
 
+-- Each portrait of the player is a new snapshot of the model in its current
+-- pose, so it is only taken when the character shown changes, when the window
+-- opens and when the client renews its own portraits.
+local portraitOf
+
 local function setPortrait(char)
     local isPlayer = char and PB.DB and char.guid == PB.DB.GetCharKey()
+    if isPlayer and portraitOf == char.guid then return end
+    portraitOf = isPlayer and char.guid or nil
     if isPlayer and type(frame.SetPortraitToUnit) == "function" and pcall(frame.SetPortraitToUnit, frame, "player") then
         return
     end
@@ -697,6 +704,7 @@ function BankWindow:Show(key)
     end
     charKey = key
     PB.MailScan.Purge()
+    portraitOf = nil
     self:Refresh()
     frame:Show()
 end
@@ -728,4 +736,14 @@ PB.RegisterCallback("CHAR_DELETED", function(key)
         clearSearch()
     end
     refreshIfShown()
+end)
+
+local portraitEvents = CreateFrame("Frame")
+for _, event in ipairs({ "UNIT_PORTRAIT_UPDATE", "PORTRAITS_UPDATED" }) do
+    pcall(portraitEvents.RegisterEvent, portraitEvents, event)
+end
+portraitEvents:SetScript("OnEvent", function(_, event, unit)
+    if event == "UNIT_PORTRAIT_UPDATE" and unit ~= "player" then return end
+    portraitOf = nil
+    if frame and frame:IsShown() then setPortrait(currentChar()) end
 end)
