@@ -20,6 +20,7 @@ Locales/esES.lua
 
 Core/Init.lua
 Core/DB.lua
+Core/Updates.lua
 Modules/BankScan.lua
 Modules/BagScan.lua
 Modules/EquipScan.lua

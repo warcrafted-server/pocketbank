@@ -60,6 +60,13 @@ local function setTooltipCounts(setting, value)
     end
 end
 
+local function setUpdates(setting, value)
+    if value == nil then
+        value = setting
+    end
+    PB.Updates.SetEnabled(value)
+end
+
 local function register()
     if type(Settings) ~= "table"
         or type(Settings.RegisterVerticalLayoutCategory) ~= "function"
@@ -76,6 +83,11 @@ local function register()
         local tooltipSetting = Settings.RegisterProxySetting(panel, "PocketBank_TooltipCounts",
             "boolean", PB.L.OPT_TOOLTIP, true, tooltipCounts, setTooltipCounts)
         Settings.CreateCheckbox(panel, tooltipSetting, PB.L.OPT_TOOLTIP_TIP)
+        if PB.Updates then
+            local updatesSetting = Settings.RegisterProxySetting(panel, "PocketBank_Updates",
+                "boolean", PB.L.OPT_UPDATES, true, PB.Updates.IsEnabled, setUpdates)
+            Settings.CreateCheckbox(panel, updatesSetting, PB.L.OPT_UPDATES_TIP)
+        end
         Settings.RegisterAddOnCategory(panel)
         return panel
     end)

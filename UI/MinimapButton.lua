@@ -7,6 +7,7 @@ PB.UI.MinimapButton = MinimapButton
 
 local BUTTON_NAME = "PocketBankMinimapButton"
 local ICON = "Interface\\AddOns\\" .. ADDON .. "\\Media\\MinimapIcon"
+local UPDATE_DOT = "Interface\\AddOns\\" .. ADDON .. "\\Media\\Update"
 local BORDER = "Interface\\Minimap\\MiniMap-TrackingBorder"
 local BACKGROUND = "Interface\\Minimap\\UI-Minimap-Background"
 local HIGHLIGHT = "Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight"
@@ -105,7 +106,18 @@ local function showTooltip(owner)
     GameTooltip:AddLine(PB.L.MINIMAP_TOOLTIP_LEFT, 1, 1, 1, true)
     GameTooltip:AddLine(PB.L.MINIMAP_TOOLTIP_RIGHT, 1, 1, 1, true)
     GameTooltip:AddLine(PB.L.MINIMAP_TOOLTIP_DRAG, 0.7, 0.7, 0.7, true)
+    local version = PB.Updates and PB.Updates.Available()
+    if version then
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine(string.format(PB.L.UPDATE_AVAILABLE, version), 1, 0.82, 0, true)
+    end
     GameTooltip:Show()
+end
+
+local function updateDot()
+    if button then
+        button.updateDot:SetShown(PB.Updates ~= nil and PB.Updates.Available() ~= nil)
+    end
 end
 
 local function createButton()
@@ -142,6 +154,12 @@ local function createButton()
     highlight:SetSize(31, 31)
     highlight:SetPoint("TOPLEFT")
 
+    b.updateDot = b:CreateTexture(nil, "OVERLAY")
+    b.updateDot:SetDrawLayer("OVERLAY", 2)
+    b.updateDot:SetTexture(UPDATE_DOT)
+    b.updateDot:SetSize(16, 16)
+    b.updateDot:SetPoint("CENTER", b, "BOTTOMRIGHT", -5, 7)
+
     b:SetScript("OnEnter", function(self)
         showTooltip(self)
     end)
@@ -172,6 +190,7 @@ local function createButton()
     b:SetScript("OnUpdate", onUpdate)
 
     MinimapButton:Refresh()
+    updateDot()
 end
 
 function MinimapButton:Refresh()
@@ -186,6 +205,8 @@ function MinimapButton:Refresh()
     button:Show()
     updatePosition()
 end
+
+PB.RegisterCallback("UPDATE_CHANGED", updateDot)
 
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("PLAYER_LOGIN")

@@ -64,6 +64,8 @@ function CreateFrame(kind, name, parent)
         function texture:SetSize(width, height) self.width, self.height = width, height end
         function texture:SetPoint(...) self.point = { ... } end
         function texture:SetBlendMode(mode) self.blend = mode end
+        function texture:SetDrawLayer(value) self.layer = value end
+        function texture:SetShown(shown) self.shown = shown and true or false end
         frame.textures[#frame.textures + 1] = texture
         return texture
     end
@@ -294,6 +296,16 @@ def test_tooltip_setting():
     check(value(lua, "SETTINGS.proxies[2].getter()") is True, "the getter does not need a saved database")
 
 
+def test_updates_setting():
+    lua = boot(pre="UPDATES = true; PB.Updates = { Available = function() end, "
+                   "IsEnabled = function() return UPDATES end, SetEnabled = function(value) UPDATES = value end }")
+    check(value(lua, "SETTINGS.proxies[3].label") == "Tell me about new versions",
+          "the new-version notice has its own checkbox")
+    check(value(lua, "SETTINGS.proxies[3].getter()") is True, "the notice is on by default")
+    lua.execute("SETTINGS.proxies[3].setter(SETTINGS.proxies[3], false)")
+    check(value(lua, "UPDATES") is False, "and it can be turned off")
+
+
 def test_slash_opens_the_panel():
     lua = boot()
     lua.execute('SlashCmdList["POCKETBANK"]("options")')
@@ -377,6 +389,7 @@ def main():
     test_panel_registered_on_login()
     test_minimap_setting()
     test_tooltip_setting()
+    test_updates_setting()
     test_slash_opens_the_panel()
     test_open_failures()
     test_without_settings_api()
