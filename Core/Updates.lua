@@ -1,15 +1,16 @@
 local ADDON, PB = ...
 
 -- Tells the player that a newer version exists. Addons cannot reach the internet, so the copies of
--- the addon tell each other their version through hidden addon messages: guild, group and players
--- nearby. Only the addon name and its version travel, never in combat nor inside instances.
+-- the addon tell each other their version through hidden addon messages, in the guild and in the
+-- group: Forever refuses them on YELL. Only the addon name and its version travel, never in combat
+-- nor inside instances.
 local Updates = {}
 PB.Updates = Updates
 
 local PREFIX = "CampfireVer" -- shared by every Campfire addon; each one only reads its own name
 local NAME = (ADDON:gsub("Dev$", ""))
 local FIRST_MIN, FIRST_MAX = 15, 45   -- seconds after entering the world
-local REPLY_MIN, REPLY_MAX = 3, 12    -- random, so only one of the players nearby answers
+local REPLY_MIN, REPLY_MAX = 3, 12    -- random, so only one of the players answers
 local GAP, REPLY_GAP = 120, 20        -- seconds between two messages on the same channel
 local ROUND = 600                     -- seconds between two announcements
 local FORGET = 14 * 24 * 60 * 60      -- a version nobody has mentioned for this long is dropped
@@ -94,7 +95,6 @@ end
 local function announce()
     send("GUILD")
     send(groupChannel())
-    send("YELL")
 end
 
 local function reply(channel)
@@ -117,7 +117,7 @@ local function onMessage(prefix, text, channel)
     local order = compare(version, own)
     if order >= 0 then lastEqual[channel] = GetTime() end
     if order < 0 then
-        if channel == "GUILD" or channel == "YELL" or channel == groupChannel() then reply(channel) end
+        if channel == "GUILD" or channel == groupChannel() then reply(channel) end
         return
     end
     -- Anybody can send a made-up number: an impossible jump is ignored.
