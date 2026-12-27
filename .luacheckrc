@@ -54,6 +54,15 @@ read_globals = {
     "strtrim",
     "tostringall",
     "print",
+    "C_ChatInfo",
+    "GetNumGroupMembers",
+    "GetTime",
+    "InCombatLockdown",
+    "IsInGroup",
+    "IsInGuild",
+    "IsInInstance",
+    "IsInRaid",
+    "issecretvalue",
 }
 
 exclude_files = {

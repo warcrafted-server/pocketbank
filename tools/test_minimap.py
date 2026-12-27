@@ -76,6 +76,8 @@ function CreateFrame(kind, name, parent)
         function texture:SetSize(width, height) self.width, self.height = width, height end
         function texture:SetPoint(...) self.point = { ... } end
         function texture:SetBlendMode(mode) self.blend = mode end
+        function texture:SetDrawLayer(value, sub) self.layer, self.sublayer = value, sub end
+        function texture:SetShown(shown) self.shown = shown and true or false end
         frame.textures[#frame.textures + 1] = texture
         return texture
     end
@@ -169,7 +171,8 @@ def test_button_creation():
     check(value(lua, 'BUTTON.clicks[2] == "RightButtonUp"'), "button registers right clicks")
     check(value(lua, 'BUTTON.drags[1] == "LeftButton"'), "button registers left-button dragging")
 
-    check(value(lua, "#BUTTON.textures") == 4, "button has background, icon, border and highlight")
+    check(value(lua, "#BUTTON.textures") == 5, "button has background, icon, border, highlight and update dot")
+    check(value(lua, "BUTTON.updateDot.shown") is False, "the update dot starts hidden")
     check(value(lua, "BUTTON.textures[1].file") == "Interface\\Minimap\\UI-Minimap-Background",
           "background texture is the minimap background")
     check(value(lua, "BUTTON.textures[2].file") == ICON.format("PocketBank"),
@@ -251,6 +254,18 @@ def test_tooltip():
     check(value(lua, "GameTooltip.shown") is False, "tooltip is hidden on leave")
 
 
+def test_update_dot():
+    lua = boot()
+    lua.execute('NEWER = nil; PB.Updates = { Available = function() return NEWER end }')
+    lua.execute('NEWER = "0.10.0"; PB.FireCallback("UPDATE_CHANGED")')
+    check(value(lua, "BUTTON.updateDot.shown") is True, "a newer version lights the dot")
+    lua.execute("GameTooltip.lines = {}; BUTTON.scripts.OnEnter(BUTTON)")
+    check(value(lua, "GameTooltip.lines[#GameTooltip.lines]") == "New version available: 0.10.0",
+          "the tooltip names the newer version")
+    lua.execute('NEWER = nil; PB.FireCallback("UPDATE_CHANGED")')
+    check(value(lua, "BUTTON.updateDot.shown") is False, "the dot goes out when there is nothing new")
+
+
 def test_click_and_slash():
     lua = boot()
     lua.execute('BUTTON.scripts.OnClick(BUTTON, "LeftButton")')
@@ -302,6 +317,7 @@ def main():
     test_minimap_resize()
     test_drag()
     test_tooltip()
+    test_update_dot()
     test_click_and_slash()
     test_right_click()
     if failures:
