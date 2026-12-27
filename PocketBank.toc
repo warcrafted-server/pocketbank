@@ -6,6 +6,7 @@
 ## Notes-esES: Consulta lo que hay en tu banco, bolsas y equipo en cualquier personaje de tu cuenta, sin visitar el banco. Aspecto nativo para WoW Forever. Alternativa a BankItems.|n|n|cffffd100Visita nuestra web:|r campfire.techmarc.es
 ## Notes-esMX: Consulta lo que hay en tu banco, bolsas y equipo en cualquier personaje de tu cuenta, sin visitar el banco. Aspecto nativo para WoW Forever. Alternativa a BankItems.|n|n|cffffd100Visita nuestra web:|r campfire.techmarc.es
 ## Category: Campfire Addons
+## IconTexture: Interface\AddOns\PocketBank\Media\Icon
 ## Author: WarCrafted
 ## Version: @project-version@
 ## X-License: WNCL-1.0
