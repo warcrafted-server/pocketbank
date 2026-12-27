@@ -4,7 +4,7 @@
 
 Addon for **WoW Forever** (Interface 16001) that shows the contents of your bank, bags and equipment, including those of the other characters on your account, without visiting the bank. A modern alternative to BankItems, which is no longer supported.
 
-> **Status:** version 0.8.0. It shows the bank, bags and equipment of every character, and in every item tooltip how many each one holds, and searches items across the account; the rest arrives in the next versions.
+> **Status:** version 0.9.0. It shows the bank, bags and equipment of every character, and in every item tooltip how many each one holds, and searches items across the account; the rest arrives in the next versions.
 
 ![PocketBank window](docs/img/capturas/PocketBank-0.2.0-personajes.png)
 
@@ -37,7 +37,9 @@ From the CurseForge app (select your Forever installation) or at https://www.cur
 
 The window can be dragged by its title or background and remembers its position; `/pb reset` puts it back. The minimap button can be dragged around the minimap and remembers its position.
 
-In the options (`/pb options` or a right click on the minimap button) you can hide the minimap button and turn off the tooltip counts.
+In the options (`/pb options` or a right click on the minimap button) you can hide the minimap button, turn off the tooltip counts and turn off the new version notice.
+
+A gold arrow on the minimap button tells you there is a newer version. Addons cannot reach the internet: PocketBank finds out from players in your guild, in your group or nearby who already have it. It only sends its name and version.
 
 | Command | What it does |
 |---|---|

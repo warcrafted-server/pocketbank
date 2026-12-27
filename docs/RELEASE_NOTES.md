@@ -1,3 +1,21 @@
+## 0.9.0 (2026-12-27) — English
+
+### Added
+- **New version notice:** a small gold arrow on the minimap button tells you when there is a newer PocketBank; hover the button to see which one. No windows, no sounds, nothing in chat. PocketBank finds out from players in your guild, in your group or nearby who already have it: it only sends its name and version, never in combat nor inside dungeons. You can turn it off in the options.
+
+### Changed
+- New icon, a pouch with a coin, on the minimap, in the window and in the game's addon list.
+- All Campfire Addons are now listed together in the game's addon list.
+
+## 0.9.0 (2026-12-27) — Español
+
+### Añadido
+- **Aviso de versión nueva:** una flecha dorada pequeña en el botón del minimapa te dice que hay un PocketBank más nuevo; pasa el ratón por el botón para ver cuál. Sin ventanas, sin sonidos y sin mensajes en el chat. PocketBank lo sabe por los jugadores de tu hermandad, de tu grupo o cercanos que ya lo tienen: solo envía su nombre y su versión, nunca en combate ni dentro de mazmorras. Se puede quitar en las opciones.
+
+### Cambiado
+- Icono nuevo, una bolsa con una moneda, en el minimapa, en la ventana y en la lista de addons del juego.
+- Todos los Campfire Addons salen juntos en la lista de addons del juego.
+
 ## 0.8.0 (2026-11-30) — English
 
 ### Added
