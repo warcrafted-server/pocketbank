@@ -5,6 +5,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Icono propio, una bolsa con una moneda, en el minimapa y en la ventana.
+
 ## [0.8.0] - 2026-11-30
 
 ### Añadido
