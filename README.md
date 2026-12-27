@@ -39,7 +39,7 @@ La ventana se puede arrastrar por el título o el fondo y recuerda su posición;
 
 En las opciones (`/pb options` o clic derecho en el botón del minimapa) puedes ocultar el botón del minimapa, quitar los recuentos del tooltip y quitar el aviso de versión nueva.
 
-Una flecha dorada en el botón del minimapa avisa de que hay una versión más nueva. Los addons no pueden conectarse a internet: PocketBank se entera por los jugadores de tu hermandad, de tu grupo o cercanos que ya la tienen. Solo envía su nombre y su versión.
+Una flecha dorada en el botón del minimapa avisa de que hay una versión más nueva. Los addons no pueden conectarse a internet: PocketBank se entera por los jugadores de tu hermandad o de tu grupo que ya la tienen. Solo envía su nombre y su versión.
 
 | Orden | Qué hace |
 |---|---|

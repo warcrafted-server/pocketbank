@@ -39,7 +39,7 @@ The window can be dragged by its title or background and remembers its position;
 
 In the options (`/pb options` or a right click on the minimap button) you can hide the minimap button, turn off the tooltip counts and turn off the new version notice.
 
-A gold arrow on the minimap button tells you there is a newer version. Addons cannot reach the internet: PocketBank finds out from players in your guild, in your group or nearby who already have it. It only sends its name and version.
+A gold arrow on the minimap button tells you there is a newer version. Addons cannot reach the internet: PocketBank finds out from players in your guild or in your group who already have it. It only sends its name and version.
 
 | Command | What it does |
 |---|---|

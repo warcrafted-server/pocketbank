@@ -9,7 +9,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Añadido
 
-- Aviso de versión nueva: una flecha dorada en el botón del minimapa, y la versión en su recuadro, cuando otro jugador de tu hermandad, de tu grupo o cercano tiene una más nueva. Solo se envían el nombre y la versión del addon, nunca en combate ni en mazmorras, y se puede quitar en las opciones.
+- Aviso de versión nueva: una flecha dorada en el botón del minimapa, y la versión en su recuadro, cuando otro jugador de tu hermandad o de tu grupo tiene una más nueva. Solo se envían el nombre y la versión del addon, nunca en combate ni en mazmorras, y se puede quitar en las opciones.
 
 ### Cambiado
 
