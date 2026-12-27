@@ -3,14 +3,14 @@ local ADDON, PB = ...
 local Tooltip = {}
 PB.Tooltip = Tooltip
 
--- itemID -> { { key, char, bank, bags, equipped, total }, ... } in ListChars
+-- itemID -> { { key, char, bank, bags, mail, equipped, total }, ... } in ListChars
 -- order, built on first use because a scan can change any character.
 local index
 
 local function countItem(counts, id, key, amount)
     local entry = counts[id]
     if not entry then
-        entry = { bank = 0, bags = 0, equipped = 0 }
+        entry = { bank = 0, bags = 0, mail = 0, equipped = 0 }
         counts[id] = entry
     end
     entry[key] = entry[key] + amount
@@ -45,9 +45,10 @@ local function buildIndex()
         local counts = {}
         countTabs(char, "bank", "bank", counts)
         countTabs(char, "bags", "bags", counts)
+        countTabs(char, "mail", "mail", counts)
         countEquipped(char, counts)
         for id, parts in pairs(counts) do
-            local total = parts.bank + parts.bags + parts.equipped
+            local total = parts.bank + parts.bags + parts.mail + parts.equipped
             if total > 0 then
                 local list = built[id]
                 if not list then
@@ -56,7 +57,8 @@ local function buildIndex()
                 end
                 list[#list + 1] = {
                     key = entry.key, char = char,
-                    bank = parts.bank, bags = parts.bags, equipped = parts.equipped, total = total,
+                    bank = parts.bank, bags = parts.bags, mail = parts.mail, equipped = parts.equipped,
+                    total = total,
                 }
             end
         end
@@ -76,6 +78,7 @@ end
 
 PB.RegisterCallback("BANK_SCANNED", invalidate)
 PB.RegisterCallback("BAGS_SCANNED", invalidate)
+PB.RegisterCallback("MAIL_SCANNED", invalidate)
 PB.RegisterCallback("EQUIPMENT_SCANNED", invalidate)
 PB.RegisterCallback("CHAR_DELETED", invalidate)
 
@@ -91,6 +94,7 @@ local function countsText(entry)
     local parts = {}
     if entry.bank > 0 then parts[#parts + 1] = L.BANK .. ": " .. entry.bank end
     if entry.bags > 0 then parts[#parts + 1] = L.BAGS .. ": " .. entry.bags end
+    if entry.mail > 0 then parts[#parts + 1] = L.MAIL .. ": " .. entry.mail end
     if entry.equipped > 0 then parts[#parts + 1] = L.EQUIPPED .. ": " .. entry.equipped end
     return entry.total .. " (" .. table.concat(parts, ", ") .. ")"
 end

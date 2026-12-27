@@ -105,9 +105,9 @@ def toc_files():
     return files
 
 
-def boot():
+def boot(extra=""):
     lua = LuaRuntime(unpack_returned_tuples=True)
-    lua.execute(FAKE_CLIENT)
+    lua.execute(FAKE_CLIENT + extra)
     lua.execute("PB_NS = {}")
     loader = lua.eval("function(code, name) local f, err = loadstring(code, name); if not f then error(err) end; f('PocketBankDev', PB_NS) end")
     for rel in toc_files():
@@ -227,7 +227,7 @@ def main():
     check(lua.eval("PocketBankFrame.title") == "Banco de Abel", "reopening keeps the selected character")
 
     # 0.3.0: bags view
-    check(lua.eval("#PocketBankFrame.sideTabs") == 3, "bank, bags and equipment side tabs")
+    check(lua.eval("#PocketBankFrame.sideTabs") == 4, "bank, bags, equipment and mail side tabs")
     check(lua.eval("PocketBankFrame.sideTabs[1].selected.shown") is True, "bank tab selected by default")
     lua.execute("""
         PocketBankDB.chars["Player-6947-0000AAAA"].bags = { scanned = 1794871143, tabs = {

@@ -279,8 +279,8 @@ def test_toc_lists_the_file():
     ]
     check("UI/Options.lua" in files, "UI/Options.lua is listed in PocketBank.toc")
     index = files.index("UI/Options.lua")
-    check(index > 0 and files[index - 1] == "UI/MinimapButton.lua",
-          "the options file loads right after the minimap button")
+    check(index > 0 and files[index - 1] == "UI/Web.lua",
+          "the options file loads right after the web window")
 
 
 def test_panel_registered_on_login():
@@ -313,12 +313,12 @@ def test_panel_registered_on_login():
     check(value(lua, "SETTINGS.checkboxes[1].category == SETTINGS.categories[1]") is True,
           "the first checkbox is added to the category")
     check(value(lua, "SETTINGS.checkboxes[1].tooltip") ==
-          "Shows the PocketBank button around the minimap. Type /pb to open the window without it.",
+          "Shows the PocketBank button around the minimap. Without it, open the window from this page.",
           "the minimap checkbox explains itself")
     check(value(lua, "SETTINGS.checkboxes[2].setting == SETTINGS.proxies[2]") is True,
           "the second checkbox drives the tooltip setting")
     check(value(lua, "SETTINGS.checkboxes[2].tooltip") ==
-          "Adds to item tooltips how many each character of your account holds in the bank, bags and gear.",
+          "Adds to item tooltips how many each character of your account holds in the bank, bags, mail and gear.",
           "the tooltip checkbox explains itself")
     check(value(lua, "#SETTINGS.registered") == 1 and
           value(lua, "SETTINGS.registered[1] == SETTINGS.categories[1]") is True,
@@ -473,11 +473,11 @@ def test_registration_error_is_contained():
 
 SAVED_DATA_SETUP = "InstallDB()\nInstallMenu()\nInstallPopups()\nInstallInitializers()"
 
-DELETE_TIP = ("Removes the saved bank, bags and gear of a character you have deleted or "
+DELETE_TIP = ("Removes the saved bank, bags, mail and gear of a character you have deleted or "
               "no longer play. The character you are playing cannot be removed.")
 
-HEADER = "SETTINGS.categories[1].layout.initializers[1]"
-BUTTON = "SETTINGS.categories[1].layout.initializers[2]"
+HEADER = "SETTINGS.categories[1].layout.initializers[4]"
+BUTTON = "SETTINGS.categories[1].layout.initializers[5]"
 DIALOG = "StaticPopupDialogs.POCKETBANK_DELETE_CHAR"
 
 
@@ -487,8 +487,8 @@ def click_delete(lua):
 
 def test_saved_data_section():
     lua = boot(pre=SAVED_DATA_SETUP)
-    check(value(lua, "#SETTINGS.categories[1].layout.initializers") == 2,
-          "the layout gets a section header and a delete button")
+    check(value(lua, "#SETTINGS.categories[1].layout.initializers") == 5,
+          "three buttons on top, then the section header and the delete button")
     check(value(lua, HEADER + ".kind") == "header", "the saved data section starts with a header")
     check(value(lua, HEADER + ".text") == "Saved data",
           "the header is titled in the player's language")
@@ -499,6 +499,47 @@ def test_saved_data_section():
     check(value(lua, BUTTON + ".tooltip") == DELETE_TIP, "the button explains what it removes")
     check(value(lua, "#SETTINGS.checkboxes") == 2 and value(lua, "#SETTINGS.registered") == 1,
           "the checkboxes and the category are still registered")
+
+
+def test_top_buttons():
+    lua = boot(pre=SAVED_DATA_SETUP + "\nOPENED, RESETS = {}, 0\n"
+               "SettingsPanel = { shown = true, IsShown = function(self) return self.shown end, "
+               "Close = function(self) self.shown = false end }")
+    lua.execute("PB.OpenWeb = function(name, page) OPENED[#OPENED + 1] = name .. ' ' .. page end\n"
+                "PB.UI.BankWindow = { ResetPosition = function() RESETS = RESETS + 1 end, "
+                "Show = function() OPENED[#OPENED + 1] = 'window' end }")
+    rows = "SETTINGS.categories[1].layout.initializers"
+    check(value(lua, rows + "[1].name") == "About", "the first row is the about window")
+    lua.execute(rows + "[1].onClick()")
+    check(value(lua, "OPENED[1]") == "PocketBank pocketbank", "it opens the page of PocketBank")
+    lua.execute(rows + "[2].onClick()")
+    check(value(lua, "OPENED[2]") == "window" and value(lua, "SettingsPanel.shown") is False,
+          "the window opens from the options, which get out of the way")
+    lua.execute(rows + "[3].onClick()")
+    check(value(lua, "RESETS") == 1 and value(lua, "OPENED[3]") == "window",
+          "the window can be put back in its place without a command")
+    lines = value(lua, "PB.Coming")
+    for language in ("es", "en"):
+        texts = list(lines[language].values())
+        check(1 <= len(texts) <= 5 and all(2 <= len(t.split()) <= 4 for t in texts),
+              f"what is coming fits in the window ({language})")
+
+
+def test_minimap_with_uniframe():
+    lua = boot(pre="ASKED = {}; KEPT = true\n"
+                   "Uniframe = { MinimapButton = function(button, show)\n"
+                   "  ASKED[#ASKED + 1] = { button = button, show = show }\n"
+                   "  if show ~= nil and KEPT ~= nil then KEPT = show end\n"
+                   "  return KEPT end }")
+    check(value(lua, "#ASKED") == 0, "nothing is asked to Uniframe on login")
+    lua.execute("SETTINGS.proxies[1].setter(SETTINGS.proxies[1], false)")
+    check(value(lua, "KEPT") is False and value(lua, "ASKED[1].button == BUTTON") is True,
+          "the box changes the option of Uniframe")
+    check(value(lua, "PocketBankDB.settings.minimap.hide") is False, "and leaves its own alone")
+    check(value(lua, "SETTINGS.proxies[1].getter()") is False, "the box shows what Uniframe says")
+    lua.execute("KEPT = nil; SETTINGS.proxies[1].setter(false)")
+    check(value(lua, "PocketBankDB.settings.minimap.hide") is True,
+          "if Uniframe does not keep the button, the box uses its own option")
 
 
 def test_delete_without_other_characters():
@@ -586,7 +627,7 @@ def test_without_saved_data_api():
     check(value(lua, "#SETTINGS.checkboxes") == 2, "the checkboxes work without the initializers")
     check(value(lua, "#SETTINGS.registered") == 1, "the category is still handed to the client")
     check(value(lua, "#SETTINGS.categories[1].layout.initializers") == 0,
-          "no section is added when the client lacks the initializers")
+          "no row is added when the client lacks the initializers")
 
     lua = boot(pre="InstallDB()\nInstallPopups()\nInstallInitializers()")
     click_delete(lua)
@@ -613,6 +654,8 @@ def main():
     test_partial_settings_api()
     test_registration_error_is_contained()
     test_saved_data_section()
+    test_top_buttons()
+    test_minimap_with_uniframe()
     test_delete_without_other_characters()
     test_delete_menu_lists_the_other_characters()
     test_delete_confirmation()

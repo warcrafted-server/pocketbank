@@ -2,6 +2,11 @@ local _, PB = ...
 
 PB.UI = PB.UI or {}
 
+PB.Coming = {
+    es = { "Monedas por personaje", "Profesiones y descanso", "Filtros del buscador", "Atributos del equipo" },
+    en = { "Currencies per character", "Professions and rest", "Search filters", "Gear stats" },
+}
+
 local category
 
 local function getSettings()
@@ -17,6 +22,9 @@ local function getSettings()
 end
 
 local function minimapShown()
+    local button = PB.UI.MinimapButton
+    local kept = button and button.InUniframe and button:InUniframe()
+    if kept ~= nil then return kept end
     local settings = getSettings()
     local minimap = settings and settings.minimap
     return not (type(minimap) == "table" and minimap.hide)
@@ -27,6 +35,8 @@ local function setMinimapShown(setting, value)
     if value == nil then
         value = setting
     end
+    local button = PB.UI.MinimapButton
+    if button and button.InUniframe and button:InUniframe(value) ~= nil then return end
     local settings = getSettings()
     if settings then
         local minimap = settings.minimap
@@ -36,7 +46,6 @@ local function setMinimapShown(setting, value)
         end
         minimap.hide = not value
     end
-    local button = PB.UI.MinimapButton
     if button and button.Refresh then
         button:Refresh()
     end
@@ -57,6 +66,16 @@ local function setTooltipCounts(setting, value)
     local settings = getSettings()
     if settings then
         settings.tooltip = value and true or false
+    end
+end
+
+local function setMailAlert(setting, value)
+    if value == nil then
+        value = setting
+    end
+    local settings = getSettings()
+    if settings then
+        settings.mailAlert = value and true or false
     end
 end
 
@@ -203,6 +222,17 @@ local function onDeleteClick()
     pcall(MenuUtil.CreateContextMenu, owner, generator)
 end
 
+-- The options cover the window, so they are closed first.
+local function showWindow()
+    if SettingsPanel and SettingsPanel:IsShown() then SettingsPanel:Close(true) end
+    PB.UI.BankWindow:Show()
+end
+
+local function resetWindow()
+    PB.UI.BankWindow:ResetPosition()
+    showWindow()
+end
+
 local function register()
     if type(Settings) ~= "table"
         or type(Settings.RegisterVerticalLayoutCategory) ~= "function"
@@ -213,12 +243,24 @@ local function register()
     end
     local ok, created = pcall(function()
         local panel, layout = Settings.RegisterVerticalLayoutCategory(PB.L.WINDOW_TITLE)
+        local function button(...)
+            if type(CreateSettingsButtonInitializer) ~= "function" or type(layout) ~= "table" then return end
+            layout:AddInitializer(CreateSettingsButtonInitializer(...))
+        end
+        button(PB.L.OPT_ABOUT, PB.L.OPT_ABOUT_BUTTON, function() PB.OpenWeb("PocketBank", "pocketbank") end, nil, true)
+        button(PB.L.OPT_WINDOW, PB.L.OPT_WINDOW_BUTTON, showWindow, nil, true)
+        button(PB.L.OPT_RESET, PB.L.OPT_RESET_BUTTON, resetWindow, PB.L.OPT_RESET_TIP, true)
         local minimapSetting = Settings.RegisterProxySetting(panel, "PocketBank_MinimapShown",
             "boolean", PB.L.OPT_MINIMAP, true, minimapShown, setMinimapShown)
         Settings.CreateCheckbox(panel, minimapSetting, PB.L.OPT_MINIMAP_TIP)
         local tooltipSetting = Settings.RegisterProxySetting(panel, "PocketBank_TooltipCounts",
             "boolean", PB.L.OPT_TOOLTIP, true, tooltipCounts, setTooltipCounts)
         Settings.CreateCheckbox(panel, tooltipSetting, PB.L.OPT_TOOLTIP_TIP)
+        if PB.MailScan then
+            local mailSetting = Settings.RegisterProxySetting(panel, "PocketBank_MailAlert",
+                "boolean", PB.L.OPT_MAIL, true, PB.MailScan.IsEnabled, setMailAlert)
+            Settings.CreateCheckbox(panel, mailSetting, PB.L.OPT_MAIL_TIP)
+        end
         if PB.Updates then
             local updatesSetting = Settings.RegisterProxySetting(panel, "PocketBank_Updates",
                 "boolean", PB.L.OPT_UPDATES, true, PB.Updates.IsEnabled, setUpdates)

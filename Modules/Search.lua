@@ -27,6 +27,8 @@ local function addItem(items, item, amount)
         entry.link = item.link
         entry.name = itemName(item.link)
     end
+    -- Mail may be read before the client knows the link of its items.
+    if not entry.name and item.name then entry.name = item.name end
     if not entry.icon and item.icon then entry.icon = item.icon end
     if entry.quality == nil and item.quality ~= nil then entry.quality = item.quality end
     entry.count = entry.count + amount
@@ -61,6 +63,7 @@ local function collect()
         if type(char) == "table" then
             addTabs(items, char.bank)
             addTabs(items, char.bags)
+            addTabs(items, char.mail)
             addEquipped(items, char.equipment)
         end
     end

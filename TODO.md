@@ -4,20 +4,19 @@ La publicación es escalonada: una novedad probada en el juego por entrega. Cola
 
 ## Alta prioridad
 
-- Borrar los datos de un personaje desde las opciones: el juego no avisa cuando se borra un personaje.
-- Correo de cada personaje con aviso de caducidad.
+- Monedas de cada personaje, con su recuento en el tooltip.
+- Segunda pestaña en la ficha del personaje: profesiones, nivel y XP descansada.
 
 ## Media prioridad
 
-- Banco de hermandad y monedas por personaje.
-- Segunda pestaña en la ficha del personaje: profesiones, nivel y XP descansada.
+- Banco de hermandad, si Forever lo activa.
+- Filtros del buscador por tipo o calidad.
 - Fila de «Casillas de bolsa» con los iconos de las bolsas del banco (sin el botón «Comprar»), si se pide.
-- Comprobar `luacheck` en el CI.
+- Pasar las pruebas y `luacheck` en el CI (en local, 0 avisos).
 
 ## Baja prioridad
 
 - Atributos del personaje en la vista de equipo.
-- Filtros del buscador por tipo o calidad.
 - Banco de la cuenta, si Forever lo activa.
 
 ## Descartado
