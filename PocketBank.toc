@@ -25,10 +25,12 @@ Modules/BankScan.lua
 Modules/BagScan.lua
 Modules/EquipScan.lua
 Modules/MailScan.lua
+Modules/Rest.lua
 Modules/Tooltip.lua
 Modules/Search.lua
 UI/BankWindow.lua
 UI/EquipmentView.lua
+UI/RestView.lua
 UI/MinimapButton.lua
 UI/Web.lua
 UI/Options.lua

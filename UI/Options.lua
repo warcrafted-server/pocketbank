@@ -3,8 +3,8 @@ local _, PB = ...
 PB.UI = PB.UI or {}
 
 PB.Coming = {
-    es = { "Monedas por personaje", "Profesiones y descanso", "Filtros del buscador", "Atributos del equipo" },
-    en = { "Currencies per character", "Professions and rest", "Search filters", "Gear stats" },
+    es = { "Monedas por personaje", "Profesiones por personaje", "Filtros del buscador", "Atributos del equipo" },
+    en = { "Currencies per character", "Professions per character", "Search filters", "Gear stats" },
 }
 
 local category

@@ -72,6 +72,11 @@ function UnitRace() return "Draenei", "Draenei", 11 end
 function UnitSex() return 2 end
 function UnitFactionGroup() return "Alliance" end
 function UnitLevel() return 16 end
+function UnitXP() return 500 end
+function UnitXPMax() return 1000 end
+function GetXPExhaustion() return 300 end
+function IsResting() return true end
+function IsPlayerAtEffectiveMaxLevel() return false end
 function GetMoney() return 16454 end
 function GetCoinTextureString(v) return "coins:" .. v end
 function GetCursorPosition() return 0, 0 end
@@ -227,7 +232,7 @@ def main():
     check(lua.eval("PocketBankFrame.title") == "Banco de Abel", "reopening keeps the selected character")
 
     # 0.3.0: bags view
-    check(lua.eval("#PocketBankFrame.sideTabs") == 4, "bank, bags, equipment and mail side tabs")
+    check(lua.eval("#PocketBankFrame.sideTabs") == 5, "bank, bags, equipment, mail and rest side tabs")
     check(lua.eval("PocketBankFrame.sideTabs[1].selected.shown") is True, "bank tab selected by default")
     lua.execute("""
         PocketBankDB.chars["Player-6947-0000AAAA"].bags = { scanned = 1794871143, tabs = {

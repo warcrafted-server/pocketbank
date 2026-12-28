@@ -22,6 +22,7 @@ local CHEST_ICON = 8197077 -- icon of the client's own bank side tab
 local BAG_ICON = "Interface\\Icons\\INV_Misc_Bag_08"
 local MAIL_ICON = "Interface\\Icons\\INV_Letter_15"
 local EQUIPMENT_ICON = "Interface\\Icons\\INV_Helmet_03"
+local REST_ICON = "Interface\\Icons\\Spell_Nature_Sleep"
 local QUALITY_BORDER = 130839
 local SLOT_HIGHLIGHT = 130718
 local ROCK_BACKGROUND = 374155
@@ -42,6 +43,7 @@ local VIEWS = {
     { key = "equipment", icon = EQUIPMENT_ICON, label = "EQUIPMENT", paperdoll = true },
     { key = "mail", icon = MAIL_ICON, label = "MAIL", title = "MAIL_TITLE", mail = true,
       empty = "NO_MAIL_DATA", emptyOther = "NO_MAIL_DATA_OTHER", slotAtlas = "bags-item-slot64" },
+    { key = "rest", icon = REST_ICON, label = "REST", rest = true, slotAtlas = "bags-item-slot64" },
 }
 local view = VIEWS[1]
 
@@ -375,6 +377,12 @@ local function updateSelector(char)
     end
 end
 
+-- The rest view lists every character at once.
+local function hideSelector()
+    local selector = frame.selector
+    if selector then (selector.dropdown or selector.button):Hide() end
+end
+
 -- Frame -------------------------------------------------------------------
 
 -- The background and its corner shadows run down to the bottom edge, so the
@@ -534,6 +542,8 @@ local function create()
 
     -- Everything the bank and bags grid owns, hidden in the equipment view.
     frame.gridParts = { rock, background, streaks, shadows, divider, scanned, footer }
+    -- What the grid adds to that background, hidden in the rest view.
+    frame.gridOnly = { divider, scanned, footer }
     frame.footer = footer
 
     if type(UISpecialFrames) == "table" then UISpecialFrames[#UISpecialFrames + 1] = FRAME_NAME end
@@ -614,6 +624,7 @@ function BankWindow:Refresh()
     end
 
     local equipmentView = PB.UI.EquipmentView
+    if view.paperdoll then PB.UI.RestView:Hide() end
     local paperdoll = view.paperdoll and equipmentView ~= nil
     for _, part in ipairs(frame.gridParts) do part:SetShown(not paperdoll) end
     if frame.searchBox then frame.searchBox:SetShown(not paperdoll) end
@@ -629,6 +640,19 @@ function BankWindow:Refresh()
     end
     if equipmentView then equipmentView:Hide() end
     frame:SetWidth(WIDTH)
+
+    local restView = view.rest and not searching
+    if restView then
+        for _, part in ipairs(frame.gridOnly) do part:Hide() end
+        for _, slot in ipairs(slots) do slot:Hide() end
+        frame.notice:Hide()
+        hideSelector()
+        frame:SetHeight(HEIGHT)
+        setTitle(L.REST_TITLE)
+        PB.UI.RestView:Show(frame)
+        return
+    end
+    PB.UI.RestView:Hide()
 
     if searching and PB.Search then
         local results, total = PB.Search.Find(searchText)
@@ -709,6 +733,13 @@ function BankWindow:Show(key)
     frame:Show()
 end
 
+function BankWindow:ShowView(key, viewKey)
+    for _, def in ipairs(VIEWS) do
+        if def.key == viewKey then view = def end
+    end
+    self:Show(key)
+end
+
 function BankWindow:Hide()
     if frame then frame:Hide() end
 end
@@ -728,6 +759,7 @@ PB.RegisterCallback("BANK_SCANNED", refreshIfShown)
 PB.RegisterCallback("BAGS_SCANNED", refreshIfShown)
 PB.RegisterCallback("MAIL_SCANNED", refreshIfShown)
 PB.RegisterCallback("EQUIPMENT_SCANNED", refreshIfShown)
+PB.RegisterCallback("REST_CHANGED", function() if view.rest then refreshIfShown() end end)
 PB.RegisterCallback("CHAR_DELETED", function(key)
     -- The deleted character cannot stay on screen, so the window returns to
     -- the logged-in one, as selecting a character does.
