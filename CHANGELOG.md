@@ -5,6 +5,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Cambiado
+
+- En el recuadro de un objeto, quién lo tiene y cuántos va en un bloque aparte, al final, sin partir en dos los precios.
+
 ### Corregido
 
 - Pasar el ratón por tu propio equipo en la ventana ya no apaga la comparación de objetos del resto del juego.

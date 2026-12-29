@@ -114,6 +114,8 @@ local function appendLines(tooltip, itemID)
     if type(tooltip.AddDoubleLine) ~= "function" then return end
     local counts = Tooltip.GetCounts(itemID)
     if #counts == 0 then return end
+    -- Quién lo tiene va en un bloque propio, separado de los precios.
+    tooltip:AddLine(" ")
     local total = 0
     for _, entry in ipairs(counts) do
         tooltip:AddDoubleLine(classColoredName(entry.char, entry.key), countsText(entry), 1, 1, 1, 1, 1, 1)
@@ -146,7 +148,18 @@ end
 
 -- The client's tooltip system is not verified yet: prefer the modern hook and
 -- fall back to the script when the client does not expose it.
-if not registerDataProcessor() then
-    hookSetItem(GameTooltip)
-    hookSetItem(ItemRefTooltip)
+local function register()
+    if not registerDataProcessor() then
+        hookSetItem(GameTooltip)
+        hookSetItem(ItemRefTooltip)
+    end
 end
+
+-- Los ganchos se ejecutan en el orden en que se apuntan: apuntarse después de entrar deja las
+-- cantidades debajo de los precios que añadan otros addons.
+local loginFrame = CreateFrame("Frame")
+loginFrame:RegisterEvent("PLAYER_LOGIN")
+loginFrame:SetScript("OnEvent", function(self)
+    self:UnregisterEvent("PLAYER_LOGIN")
+    if C_Timer and C_Timer.After then C_Timer.After(0, register) else register() end
+end)
