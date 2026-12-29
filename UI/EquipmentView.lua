@@ -59,7 +59,8 @@ local function slotOnEnter(self)
             pcall(GameTooltip.SetHyperlink, GameTooltip, self.link)
         end
     else
-        view.savedCompare = GameTooltip.supportsItemComparison
+        if not view.compareOff then view.savedCompare = GameTooltip.supportsItemComparison end
+        view.compareOff = true
         GameTooltip.supportsItemComparison = false
         pcall(GameTooltip.SetHyperlink, GameTooltip, self.link)
     end
@@ -69,8 +70,11 @@ end
 
 local function slotOnLeave()
     if GameTooltip then
-        GameTooltip.supportsItemComparison = view.savedCompare
-        view.savedCompare = nil
+        -- The tooltip is shared with the whole game: only undo our own change.
+        if view.compareOff then
+            GameTooltip.supportsItemComparison = view.savedCompare
+            view.compareOff, view.savedCompare = nil, nil
+        end
         GameTooltip:Hide()
     end
     hideComparison()
