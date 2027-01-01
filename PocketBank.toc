@@ -28,6 +28,9 @@ Modules/MailScan.lua
 Modules/Rest.lua
 Modules/Tooltip.lua
 Modules/Search.lua
+Data/Catalog.lua
+Modules/Catalog.lua
+Modules/ShoppingList.lua
 UI/BankWindow.lua
 UI/EquipmentView.lua
 UI/RestView.lua
