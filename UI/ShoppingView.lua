@@ -8,24 +8,27 @@ PB.UI.ShoppingView = ShoppingView
 
 local L = PB.L
 ShoppingView.WIDTH, ShoppingView.HEIGHT = 700, 600
-local LEFT, TOP, RIGHT, BOTTOM = 34, -66, -34, 16
-local WIDTH = ShoppingView.WIDTH - LEFT + RIGHT
+-- The area starts under the title and portrait; the search box sits beside the portrait.
+local LEFT, TOP, RIGHT, BOTTOM = 8, -62, -8, 8
+local WIDTH, AREA_HEIGHT = 684, 530
+local LIST_WIDTH = WIDTH - 32
+local SIDE_WIDTH = 168
+local PANE_WIDTH = WIDTH - SIDE_WIDTH - 4
+local RESULT_WIDTH = PANE_WIDTH - 32
+local CARD_TOP = 204
 local RESULT_HEIGHT, MATERIAL_HEIGHT = 40, 28
-local ROW_HEIGHTS = { entry = 46, material = 42, group = 42, total = 46 }
+local ROW_HEIGHTS = { entry = 44, material = 40, group = 40, total = 44 }
+-- Distance from the right edge of a row to the middle of each "where to buy" column.
+local COLUMN = { ah = 180, vendor = 110, craft = 40 }
 local RESULTS = 40
 local SHORTCUTS = { 1, 5, 10, 20 }
 local PROFESSIONS = { 164, 165, 197, 202, 171, 333, 185, 129 }
 local QUESTION = "Interface\\Icons\\INV_Misc_QuestionMark"
 local CHECK = "Interface\\RaidFrame\\ReadyCheck-Ready"
-
-local GOLD = { 1, 0.82, 0 }
-local COLORS = {
-    ah = { 0.08, 0.30, 0.55 },
-    vendor = { 0.46, 0.34, 0.07 },
-    craft = { 0.16, 0.42, 0.14 },
-    tab = { 0.36, 0.27, 0.05 },
-    chip = { 0.45, 0.07, 0.05 },
-}
+local ICON_BORDER = "Interface\\Common\\WhiteIconFrame"
+local ROW_GLOW = "Interface\\QuestFrame\\UI-QuestTitleHighlight"
+local COLUMN_ART = "Interface\\FriendsFrame\\WhoFrame-ColumnTabs"
+local ROCK = 374155
 
 local ui = { results = {}, materials = {}, rows = {}, chips = {}, tabs = {} }
 ShoppingView.rows = ui.rows
@@ -42,14 +45,21 @@ local function safeIcon(itemID)
     return icon or QUESTION
 end
 
-local function paintName(text, name, itemID)
-    text:SetText(name)
-    local quality
+local function quality(itemID)
     if itemID and C_Item and C_Item.GetItemQualityByID then
         local ok, value = pcall(C_Item.GetItemQualityByID, itemID)
-        if ok then quality = value end
+        if ok then return value end
     end
-    local color = quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]
+end
+
+local function qualityColor(itemID)
+    local value = quality(itemID)
+    return value and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[value]
+end
+
+local function paintName(text, name, itemID)
+    text:SetText(name)
+    local color = qualityColor(itemID)
     if color then text:SetTextColor(color.r, color.g, color.b) else text:SetTextColor(1, 1, 1) end
 end
 
@@ -140,28 +150,51 @@ local function text(parent, font, justify)
     return t
 end
 
-local function fill(parent, r, g, b, a)
-    local t = parent:CreateTexture(nil, "BACKGROUND")
-    t:SetAllPoints()
-    t:SetColorTexture(r, g, b, a)
-    return t
-end
-
-local function border(parent)
-    local edges = {}
-    for i, side in ipairs({ { "TOPLEFT", "TOPRIGHT" }, { "BOTTOMLEFT", "BOTTOMRIGHT" },
-        { "TOPLEFT", "BOTTOMLEFT" }, { "TOPRIGHT", "BOTTOMRIGHT" } }) do
-        local edge = parent:CreateTexture(nil, "BORDER")
-        edge:SetPoint(side[1])
-        edge:SetPoint(side[2])
-        if i <= 2 then edge:SetHeight(1) else edge:SetWidth(1) end
-        edges[i] = edge
+-- The client's own art when it has it; a flat tint otherwise.
+local function atlas(texture, name, r, g, b, a)
+    if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(name) then
+        texture:SetAtlas(name)
+    else
+        texture:SetColorTexture(r, g, b, a)
     end
-    return edges
 end
 
-local function paintBorder(edges, r, g, b, a)
-    for _, edge in ipairs(edges) do edge:SetColorTexture(r, g, b, a) end
+local function template(kind, parent, name)
+    local ok, frame = pcall(CreateFrame, kind, nil, parent, name)
+    if ok and frame then return frame, true end
+    return CreateFrame(kind, nil, parent), false
+end
+
+local function inset(parent)
+    return (template("Frame", parent, "InsetFrameTemplate"))
+end
+
+local function itemIcon(parent, size)
+    local icon = parent:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(size, size)
+    icon.border = parent:CreateTexture(nil, "OVERLAY")
+    icon.border:SetTexture(ICON_BORDER)
+    icon.border:SetAllPoints(icon)
+    return icon
+end
+
+local function setIcon(icon, itemID)
+    icon:SetTexture(safeIcon(itemID))
+    local color = qualityColor(itemID)
+    if color then
+        icon.border:SetVertexColor(color.r, color.g, color.b)
+    else
+        icon.border:SetVertexColor(0.45, 0.45, 0.45)
+    end
+end
+
+local function rowGlow(row)
+    local glow = row:CreateTexture(nil, "HIGHLIGHT")
+    glow:SetAllPoints()
+    glow:SetTexture(ROW_GLOW)
+    glow:SetBlendMode("ADD")
+    glow:SetAlpha(0.6)
+    return glow
 end
 
 local function button(parent, width, height, label, onClick)
@@ -172,34 +205,105 @@ local function button(parent, width, height, label, onClick)
     return b
 end
 
--- Flat button that stays lit while it is the chosen one: chips, tabs and selectors.
-local function toggle(parent, width, height, label, color, onClick)
+-- Keeps a native button pressed in while it is the chosen one.
+local function light(b, on)
+    b.selected = on and true or false
+    if on then b:LockHighlight() else b:UnlockHighlight() end
+end
+
+-- Category button of the auction house.
+local function category(parent, label, onClick)
     local b = CreateFrame("Button", nil, parent)
-    b:SetSize(width, height)
-    b.color = color
-    b.fill = fill(b, 0, 0, 0, 0.4)
-    b.edges = border(b)
+    b:SetSize(SIDE_WIDTH - 12, 22)
+    local back = b:CreateTexture(nil, "BACKGROUND")
+    back:SetAllPoints()
+    atlas(back, "auctionhouse-nav-button", 0.2, 0.14, 0.08, 0.9)
+    b.chosen = b:CreateTexture(nil, "BORDER")
+    b.chosen:SetAllPoints()
+    atlas(b.chosen, "auctionhouse-nav-button-select", 0.75, 0.55, 0.1, 0.35)
     local hover = b:CreateTexture(nil, "HIGHLIGHT")
     hover:SetAllPoints()
-    hover:SetColorTexture(1, 1, 1, 0.08)
-    b.label = text(b, "GameFontHighlightSmall", "CENTER")
-    b.label:SetPoint("CENTER")
+    atlas(hover, "auctionhouse-nav-button-highlight", 1, 1, 1, 0.1)
+    b.label = text(b, "GameFontNormalSmall")
+    b.label:SetPoint("LEFT", 10, 0)
+    b.label:SetPoint("RIGHT", -6, 0)
     b.label:SetText(label)
     b:SetScript("OnClick", onClick)
     return b
 end
 
-local function light(b, on)
+local function chooseCategory(b, on)
     b.selected = on and true or false
-    if on then
-        b.fill:SetColorTexture(b.color[1], b.color[2], b.color[3], 1)
-        paintBorder(b.edges, GOLD[1], GOLD[2], GOLD[3], 0.9)
-        b.label:SetTextColor(1, 1, 1)
-    else
-        b.fill:SetColorTexture(0, 0, 0, 0.4)
-        paintBorder(b.edges, 0.6, 0.5, 0.3, 0.45)
-        b.label:SetTextColor(0.65, 0.6, 0.5)
+    b.chosen:SetShown(b.selected)
+    b.label:SetFontObject(on and "GameFontHighlightSmall" or "GameFontNormalSmall")
+end
+
+-- Column header of the who and auction lists.
+local function header(parent, x, width, label)
+    local h = CreateFrame("Frame", nil, parent)
+    h:SetSize(width, 20)
+    h:SetPoint("TOPLEFT", x, 0)
+    local left = h:CreateTexture(nil, "BACKGROUND")
+    left:SetTexture(COLUMN_ART)
+    left:SetTexCoord(0, 0.078125, 0, 0.75)
+    left:SetSize(5, 20)
+    left:SetPoint("LEFT")
+    local right = h:CreateTexture(nil, "BACKGROUND")
+    right:SetTexture(COLUMN_ART)
+    right:SetTexCoord(0.90625, 0.96875, 0, 0.75)
+    right:SetSize(4, 20)
+    right:SetPoint("RIGHT")
+    local middle = h:CreateTexture(nil, "BACKGROUND")
+    middle:SetTexture(COLUMN_ART)
+    middle:SetTexCoord(0.078125, 0.90625, 0, 0.75)
+    middle:SetPoint("TOPLEFT", left, "TOPRIGHT")
+    middle:SetPoint("BOTTOMRIGHT", right, "BOTTOMLEFT")
+    h.label = text(h, "GameFontHighlightSmall", "CENTER")
+    h.label:SetPoint("CENTER")
+    h.label:SetText(label)
+    return h
+end
+
+local function panelTab(parent, onClick)
+    local b, native = template("Button", parent, "PanelTopTabButtonTemplate")
+    if not native then
+        b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+        b:SetSize(160, 24)
     end
+    b.native = native
+    b:SetScript("OnClick", onClick)
+    return b
+end
+
+local function setTab(b, label, on)
+    b.selected = on and true or false
+    b:SetText(label)
+    if b.native and PanelTemplates_TabResize then
+        pcall(PanelTemplates_TabResize, b, 0)
+        pcall(on and PanelTemplates_SelectTab or PanelTemplates_DeselectTab, b)
+    else
+        light(b, on)
+    end
+end
+
+-- "For <character>": the client's dropdown, or a button that opens the same menu.
+local function recipientControl(parent, apply)
+    local d, native = template("DropdownButton", parent, "WowStyle1DropdownTemplate")
+    if native and type(d.SetupMenu) == "function" then
+        d:SetSize(190, 25)
+        pcall(d.SetupMenu, d, function(_, root)
+            for _, saved in ipairs(chars()) do
+                root:CreateRadio(PB.UI.RestView.Name(saved.char),
+                    function(key) return key == (recipientKey or currentKey()) end,
+                    function(key) apply(key) end, saved.key)
+            end
+        end)
+        d.show = function(label) if d.OverrideText then d:OverrideText(label) end end
+        return d
+    end
+    d = button(parent, 190, 24, "", function(self) chooseChar(self, recipientKey or currentKey(), apply) end)
+    d.show = function(label) d:SetText(label) end
+    return d
 end
 
 local function numberBox(parent, width, onChanged)
@@ -256,15 +360,14 @@ end
 
 local function materialRow(index)
     local row = CreateFrame("Frame", nil, ui.materialList)
-    row:SetSize(WIDTH - 40, MATERIAL_HEIGHT)
+    row:SetSize(PANE_WIDTH - 40, MATERIAL_HEIGHT)
     row:SetPoint("TOPLEFT", 0, -(index - 1) * MATERIAL_HEIGHT)
-    row.icon = row:CreateTexture(nil, "ARTWORK")
-    row.icon:SetSize(22, 22)
+    row.icon = itemIcon(row, 24)
     row.icon:SetPoint("LEFT", 4, 0)
     row.name = text(row, "GameFontHighlight")
-    row.name:SetPoint("LEFT", 34, 0)
-    row.name:SetWidth(360)
-    row.amount = text(row, "GameFontHighlight", "RIGHT")
+    row.name:SetPoint("LEFT", 36, 0)
+    row.name:SetWidth(PANE_WIDTH - 220)
+    row.amount = text(row, "GameFontHighlightSmall", "RIGHT")
     row.amount:SetPoint("RIGHT", -6, 0)
     ui.materials[index] = row
     return row
@@ -275,9 +378,9 @@ local function refreshCard()
     ui.add:SetEnabled(selection ~= nil)
     if not selection then return end
     local product = productID(selection.kind, selection.id)
-    ui.cardIcon:SetTexture(safeIcon(product))
+    setIcon(ui.cardIcon, product)
     paintName(ui.cardName, selection.name, product)
-    ui.recipient:SetText(string.format(L.SHOPPING_RECIPIENT, charName(recipientKey or currentKey())))
+    ui.recipient.show(string.format(L.SHOPPING_RECIPIENT, charName(recipientKey or currentKey())))
     local amount = quantity()
     for _, b in ipairs(ui.shortcuts) do light(b, b.amount == amount) end
     local recipe = selection.kind == "recipe" and PB.Catalog.Recipe(selection.id)
@@ -286,20 +389,19 @@ local function refreshCard()
     local crafts = recipe and math.ceil(amount / recipe.yield) or 0
     for i, reagent in ipairs(reagents) do
         local row = ui.materials[i] or materialRow(i)
-        row.icon:SetTexture(safeIcon(reagent.id))
+        setIcon(row.icon, reagent.id)
         paintName(row.name, itemName(reagent.id), reagent.id)
         row.amount:SetText(string.format(L.SHOPPING_NEED_COUNT, reagent.count * crafts, owned(reagent.id)))
         row:Show()
     end
     for i = #reagents + 1, #ui.materials do ui.materials[i]:Hide() end
-    scrollTo(ui.materialScroll, ui.materialList, #reagents * MATERIAL_HEIGHT, 198)
+    scrollTo(ui.materialScroll, ui.materialList, #reagents * MATERIAL_HEIGHT, 178)
 end
 
 local function markResults()
     for _, b in ipairs(ui.results) do
         local chosen = selection and b.result and b.result.kind == selection.kind and b.result.id == selection.id
-        b.fill:SetColorTexture(GOLD[1], GOLD[2], GOLD[3], chosen and 0.18 or 0)
-        paintBorder(b.edges, GOLD[1], GOLD[2], GOLD[3], chosen and 0.8 or 0)
+        b.chosen:SetShown(chosen and true or false)
     end
 end
 
@@ -323,24 +425,26 @@ end
 
 local function createResult(index)
     local b = CreateFrame("Button", nil, ui.resultList)
-    b:SetSize(WIDTH, RESULT_HEIGHT - 2)
+    b:SetSize(RESULT_WIDTH, RESULT_HEIGHT)
     b:SetPoint("TOPLEFT", 0, -(index - 1) * RESULT_HEIGHT)
-    b.fill = fill(b, 0, 0, 0, 0)
-    b.edges = border(b)
-    local hover = b:CreateTexture(nil, "HIGHLIGHT")
-    hover:SetAllPoints()
-    hover:SetColorTexture(1, 1, 1, 0.07)
-    b.icon = b:CreateTexture(nil, "ARTWORK")
-    b.icon:SetSize(32, 32)
+    local stripe = b:CreateTexture(nil, "BACKGROUND")
+    stripe:SetAllPoints()
+    stripe:SetColorTexture(1, 1, 1, index % 2 == 0 and 0.05 or 0)
+    b.chosen = b:CreateTexture(nil, "BORDER")
+    b.chosen:SetAllPoints()
+    b.chosen:SetTexture(ROW_GLOW)
+    b.chosen:SetBlendMode("ADD")
+    rowGlow(b)
+    b.icon = itemIcon(b, 32)
     b.icon:SetPoint("LEFT", 4, 0)
     b.have = text(b, "GameFontDisableSmall", "RIGHT")
     b.have:SetPoint("RIGHT", -8, 0)
     b.name = text(b, "GameFontNormal")
-    b.name:SetPoint("TOPLEFT", 44, -5)
-    b.name:SetWidth(WIDTH - 140)
+    b.name:SetPoint("TOPLEFT", 44, -6)
+    b.name:SetWidth(RESULT_WIDTH - 130)
     b.detail = text(b, "GameFontDisableSmall")
-    b.detail:SetPoint("BOTTOMLEFT", 44, 5)
-    b.detail:SetWidth(WIDTH - 140)
+    b.detail:SetPoint("BOTTOMLEFT", 44, 6)
+    b.detail:SetWidth(RESULT_WIDTH - 130)
     b:SetScript("OnClick", function(self) choose(self.result) end)
     ui.results[index] = b
     return b
@@ -358,7 +462,7 @@ local function refreshResults()
         local b = ui.results[i] or createResult(i)
         local product = productID(result.kind, result.id)
         b.result = result
-        b.icon:SetTexture(safeIcon(product))
+        setIcon(b.icon, product)
         paintName(b.name, result.name, product)
         b.detail:SetText(resultDetail(result))
         b.have:SetText(product and string.format(L.SHOPPING_HAVE, owned(product)) or "")
@@ -378,9 +482,11 @@ local function refreshResults()
         height = height + 20
     end
     -- The card of the chosen product takes the lower part of the window.
-    -- Chips may take two rows, which leaves less room above the card.
-    local top = ui.resultTop
-    local visible = selection and 186 - top or 518 - top
+    local bottom = selection and AREA_HEIGHT - CARD_TOP + 4 or 0
+    ui.resultPane:ClearAllPoints()
+    ui.resultPane:SetPoint("TOPLEFT", SIDE_WIDTH + 4, -2)
+    ui.resultPane:SetPoint("BOTTOMRIGHT", 0, bottom)
+    local visible = AREA_HEIGHT - 2 - bottom - 10
     ui.resultScroll:SetHeight(visible)
     scrollTo(ui.resultScroll, ui.resultList, height, visible)
     ui.noResults:SetText(asked() and L.SHOPPING_NO_RESULTS or L.SHOPPING_HINT)
@@ -456,24 +562,26 @@ end
 
 local function createRow(index)
     local row = CreateFrame("Button", nil, ui.list)
-    row.shade = fill(row, 0, 0, 0, 0)
-    row.line = row:CreateTexture(nil, "BORDER")
-    row.line:SetPoint("BOTTOMLEFT")
-    row.line:SetPoint("BOTTOMRIGHT")
-    row.line:SetHeight(1)
-    row.line:SetColorTexture(0.6, 0.5, 0.3, 0.25)
+    row.stripe = row:CreateTexture(nil, "BACKGROUND")
+    row.stripe:SetAllPoints()
+    -- Band behind each product, as the category headers of the client.
+    row.band = row:CreateTexture(nil, "BORDER")
+    row.band:SetPoint("TOPLEFT", 0, -2)
+    row.band:SetPoint("BOTTOMRIGHT", 0, 2)
+    atlas(row.band, "Legacy-Challenge-Cards-Bar", 0.25, 0.17, 0.07, 0.9)
+    rowGlow(row)
     row.big = text(row, "GameFontNormalLarge", "CENTER")
     row.under = text(row, "GameFontDisableSmall", "CENTER")
     row.check = row:CreateTexture(nil, "ARTWORK")
     row.check:SetSize(18, 18)
     row.check:SetTexture(CHECK)
-    row.icon = row:CreateTexture(nil, "ARTWORK")
+    row.icon = itemIcon(row, 30)
     row.name = text(row, "GameFontNormal")
     row.detail = text(row, "GameFontDisableSmall")
 
     row.remove = CreateFrame("Button", nil, row, "UIPanelCloseButton")
-    row.remove:SetSize(28, 28)
-    row.remove:SetPoint("RIGHT", 0, 0)
+    row.remove:SetSize(26, 26)
+    row.remove:SetPoint("RIGHT", -2, 0)
     row.remove:SetScript("OnClick", function() PB.Shopping.Remove(row.entry.id) end)
     row.remove:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -481,22 +589,22 @@ local function createRow(index)
         addonLine()
     end)
     row.remove:SetScript("OnLeave", hideTooltip)
-    row.plus = button(row, 26, 24, "+", function() PB.Shopping.SetQty(row.entry.id, row.entry.qty + 1) end)
+    row.plus = button(row, 24, 22, "+", function() PB.Shopping.SetQty(row.entry.id, row.entry.qty + 1) end)
     row.plus:SetPoint("RIGHT", -34, 0)
     row.qty = numberBox(row, 42)
-    row.qty:SetPoint("RIGHT", row.plus, "LEFT", -6, 0)
+    row.qty:SetPoint("RIGHT", row.plus, "LEFT", -4, 0)
     -- The number is applied when the player leaves the box, not at every digit.
     row.qty:SetScript("OnEditFocusLost", function(self)
         if not row.entry then return end
         local value = tonumber(self:GetText())
         if not value or not PB.Shopping.SetQty(row.entry.id, value) then self:SetText(tostring(row.entry.qty)) end
     end)
-    row.minus = button(row, 26, 24, "-", function() PB.Shopping.SetQty(row.entry.id, row.entry.qty - 1) end)
-    row.minus:SetPoint("RIGHT", row.qty, "LEFT", -10, 0)
+    row.minus = button(row, 24, 22, "-", function() PB.Shopping.SetQty(row.entry.id, row.entry.qty - 1) end)
+    row.minus:SetPoint("RIGHT", row.qty, "LEFT", -8, 0)
 
     row.recipient = CreateFrame("Button", nil, row)
     row.recipient:SetSize(260, 16)
-    row.recipient:SetPoint("BOTTOMLEFT", 50, 5)
+    row.recipient:SetPoint("BOTTOMLEFT", 48, 6)
     row.recipient.label = text(row.recipient, "GameFontHighlightSmall")
     row.recipient.label:SetPoint("LEFT")
     row.recipient:SetScript("OnClick", function(self)
@@ -506,13 +614,28 @@ local function createRow(index)
 
     row.choices = {}
     for _, source in ipairs({ "ah", "vendor", "craft" }) do
-        local b = toggle(row, 72, 24, L["SHOPPING_SOURCE_" .. string.upper(source)], COLORS[source], selectorClick)
+        local b = CreateFrame("CheckButton", nil, row, "UIRadioButtonTemplate")
+        b:SetSize(22, 22)
+        b:SetPoint("CENTER", row, "RIGHT", -COLUMN[source], 0)
+        -- The whole column cell answers, not only the small circle.
+        b:SetHitRectInsets(-24, -24, -9, -9)
         b.row, b.source = row, source
+        b:SetScript("OnClick", function(self)
+            self:SetChecked(true)
+            selectorClick(self)
+        end)
+        b:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText(L["SHOPPING_SOURCE_" .. string.upper(self.source)], 1, 1, 1)
+            addonLine()
+        end)
+        b:SetScript("OnLeave", hideTooltip)
         row.choices[source] = b
     end
-    row.find = button(row, 80, 24, L.SHOPPING_FIND, function()
+    row.find = button(row, 68, 22, L.SHOPPING_FIND, function()
         PB.ShoppingGame.SearchAuction(row.data.itemID)
     end)
+    row.find:SetPoint("CENTER", row, "RIGHT", -COLUMN.craft, 0)
 
     row:SetScript("OnEnter", onRowEnter)
     row:SetScript("OnLeave", hideTooltip)
@@ -525,23 +648,19 @@ local function place(region, point, x, y)
     region:SetPoint(point, x, y or 0)
 end
 
-local function placeChoices(row, craft)
-    local last = craft and 3 or 2
-    for i, source in ipairs({ "ah", "vendor", "craft" }) do
-        place(row.choices[source], "RIGHT", -6 - (last - math.min(i, last)) * 71)
-    end
+local function choice(b, on)
+    b.selected = on and true or false
+    b:SetChecked(b.selected)
 end
 
 local function fillEntry(row, data)
     local entry = data.entry
     local product = productID(entry.kind, entry.ref)
     local _, name = entryData(entry)
-    row.shade:SetColorTexture(GOLD[1], GOLD[2], GOLD[3], 0.08)
-    row.icon:SetSize(34, 34)
     place(row.icon, "LEFT", 8)
-    row.icon:SetTexture(safeIcon(product))
-    place(row.name, "TOPLEFT", 50, -7)
-    row.name:SetWidth(WIDTH - 230)
+    setIcon(row.icon, product)
+    place(row.name, "TOPLEFT", 48, -7)
+    row.name:SetWidth(LIST_WIDTH - 230)
     paintName(row.name, name, product)
     local status = PB.Shopping.EntryStatus(entry)
     local state = status == "done" and L.SHOPPING_DONE or status == "ready" and L.SHOPPING_READY or nil
@@ -554,31 +673,30 @@ local function fillEntry(row, data)
 end
 
 local function fillMaterial(row, data)
-    local indent = (data.depth - 1) * 36
-    row.shade:SetColorTexture(0, 0, 0, data.depth > 1 and 0.35 or 0.12)
+    local indent = (data.depth - 1) * 30
     local missing = data.amount - data.covered
-    place(row.big, "TOPLEFT", indent, -6)
-    row.big:SetWidth(54)
-    place(row.under, "BOTTOMLEFT", indent, 6)
-    row.under:SetWidth(54)
-    place(row.check, "TOPLEFT", indent + 18, -5)
+    place(row.big, "LEFT", 0)
+    row.big:SetWidth(56)
+    place(row.under, "BOTTOMLEFT", 0, 4)
+    row.under:SetWidth(56)
+    place(row.check, "TOPLEFT", 19, -4)
     row.check:SetShown(missing <= 0)
     if missing > 0 then
         row.big:SetText(tostring(missing))
         row.big:SetTextColor(1, 0.55, 0.2)
-        row.under:SetText(L.SHOPPING_LACK)
+        row.under:SetText("")
     else
         row.big:SetText("")
         row.under:SetText(string.format(L.SHOPPING_OF, data.covered, data.amount))
     end
-    row.icon:SetSize(30, 30)
-    place(row.icon, "LEFT", indent + 60)
-    row.icon:SetTexture(safeIcon(data.itemID))
-    place(row.name, "TOPLEFT", indent + 96, -6)
-    row.name:SetWidth(WIDTH - indent - 96 - 225)
+    place(row.icon, "LEFT", indent + 64)
+    setIcon(row.icon, data.itemID)
+    local nameWidth = LIST_WIDTH - indent - 102 - 220
+    place(row.name, "TOPLEFT", indent + 102, -6)
+    row.name:SetWidth(nameWidth)
     paintName(row.name, itemName(data.itemID), data.itemID)
-    place(row.detail, "BOTTOMLEFT", indent + 96, 6)
-    row.detail:SetWidth(WIDTH - indent - 96 - 225)
+    place(row.detail, "BOTTOMLEFT", indent + 102, 6)
+    row.detail:SetWidth(nameWidth)
     local chosen = data.type == "group" and "craft" or PB.Shopping.Source(data.itemID)
     local parts = {}
     if missing > 0 then parts[1] = string.format(L.SHOPPING_OF, data.covered, data.amount) end
@@ -588,27 +706,24 @@ local function fillMaterial(row, data)
     if data.parent then parts[#parts + 1] = string.format(L.SHOPPING_TO_CRAFT, itemName(data.parent)) end
     if chosen == "ah" and PB.Catalog.Sold(data.itemID) then parts[#parts + 1] = L.SHOPPING_SOLD end
     row.detail:SetText(table.concat(parts, " · "))
-    placeChoices(row, data.recipe ~= nil)
     for source, b in pairs(row.choices) do
         b:SetShown(source ~= "craft" or data.recipe ~= nil)
-        light(b, source == chosen)
+        choice(b, source == chosen)
     end
 end
 
 local function fillTotal(row, data)
-    row.shade:SetColorTexture(0, 0, 0, 0.12)
     place(row.big, "LEFT", 0)
-    row.big:SetWidth(54)
+    row.big:SetWidth(56)
     row.big:SetText(tostring(data.amount))
     row.big:SetTextColor(1, 0.55, 0.2)
-    row.icon:SetSize(30, 30)
-    place(row.icon, "LEFT", 60)
-    row.icon:SetTexture(safeIcon(data.itemID))
-    place(row.name, "TOPLEFT", 96, -7)
-    row.name:SetWidth(WIDTH - 340)
+    place(row.icon, "LEFT", 64)
+    setIcon(row.icon, data.itemID)
+    place(row.name, "TOPLEFT", 102, -7)
+    row.name:SetWidth(LIST_WIDTH - 102 - 220)
     paintName(row.name, itemName(data.itemID), data.itemID)
-    place(row.detail, "BOTTOMLEFT", 96, 7)
-    row.detail:SetWidth(WIDTH - 340)
+    place(row.detail, "BOTTOMLEFT", 102, 8)
+    row.detail:SetWidth(LIST_WIDTH - 102 - 220)
     local targets = {}
     for _, target in ipairs(data.targets) do
         local name = target.key == currentKey() and L.SHOPPING_YOU or charName(target.key)
@@ -616,21 +731,21 @@ local function fillTotal(row, data)
     end
     row.detail:SetText(table.concat(targets, " · "))
     local switch = tab == "vendor" or PB.Catalog.Sold(data.itemID)
-    placeChoices(row, false)
     for source, b in pairs(row.choices) do
         b:SetShown(switch and source ~= "craft")
-        light(b, source == tab)
+        choice(b, source == tab)
     end
-    place(row.find, "RIGHT", switch and -156 or -6)
     local frame = AuctionHouseFrame
     row.find:SetEnabled(frame ~= nil and frame:IsShown() and true or false)
 end
 
-local function fillRow(row, data)
+local function fillRow(row, data, index)
     local kind = data.type
     row.data = data
     row.entry = kind == "entry" and data.entry or false
     local isEntry, isMaterial = kind == "entry", kind == "material" or kind == "group"
+    row.band:SetShown(isEntry)
+    row.stripe:SetColorTexture(1, 1, 1, not isEntry and index % 2 == 0 and 0.05 or 0)
     row.remove:SetShown(isEntry)
     row.plus:SetShown(isEntry)
     row.minus:SetShown(isEntry)
@@ -721,10 +836,10 @@ end
 
 local function refreshList()
     local products, auction, vendor = productRows(), totalRows("ah"), totalRows("vendor")
-    ui.tabs.product.label:SetText(L.SHOPPING_TAB_PRODUCT)
-    ui.tabs.ah.label:SetText(string.format(L.SHOPPING_TAB_AH, #auction))
-    ui.tabs.vendor.label:SetText(string.format(L.SHOPPING_TAB_VENDOR, #vendor))
-    for key, b in pairs(ui.tabs) do light(b, key == tab) end
+    setTab(ui.tabs.product, L.SHOPPING_TAB_PRODUCT, tab == "product")
+    setTab(ui.tabs.ah, string.format(L.SHOPPING_TAB_AH, #auction), tab == "ah")
+    setTab(ui.tabs.vendor, string.format(L.SHOPPING_TAB_VENDOR, #vendor), tab == "vendor")
+    ui.craftHeader.label:SetText(tab == "product" and L.SHOPPING_SOURCE_CRAFT or "")
     local data = tab == "ah" and auction or tab == "vendor" and vendor or products
     if searching() then data = {} end
     local y = 0
@@ -732,8 +847,8 @@ local function refreshList()
         local row = ui.rows[index] or createRow(index)
         local height = ROW_HEIGHTS[item.type]
         place(row, "TOPLEFT", 0, -y)
-        row:SetSize(WIDTH, height)
-        fillRow(row, item)
+        row:SetSize(LIST_WIDTH, height)
+        fillRow(row, item, index)
         row:Show()
         y = y + height
     end
@@ -742,7 +857,11 @@ local function refreshList()
         ui.rows[index]:Hide()
     end
     local summary = tab == "product" and #products > 0
-    local visible = summary and 378 or 422
+    local bottom = summary and 54 or 30
+    ui.listPane:ClearAllPoints()
+    ui.listPane:SetPoint("TOPLEFT", 0, -30)
+    ui.listPane:SetPoint("BOTTOMRIGHT", 0, bottom)
+    local visible = AREA_HEIGHT - 30 - bottom - 30
     ui.listScroll:SetHeight(visible)
     scrollTo(ui.listScroll, ui.list, y, visible)
     local empty = #PB.Shopping.List() == 0 and L.SHOPPING_EMPTY or tab == "ah" and L.SHOPPING_NO_AH
@@ -759,94 +878,96 @@ local function refreshList()
             complete = complete + 1
         end
     end
-    ui.summary[1].value:SetText(things(#auction, units))
-    ui.summary[2].value:SetText(things(crafted, craftedUnits))
-    ui.summary[3].value:SetText(tostring(complete))
-    for _, box in ipairs(ui.summary) do box:SetShown(summary and not searching()) end
+    local values = { things(#auction, units), things(crafted, craftedUnits), tostring(complete) }
+    for i, line in ipairs(ui.summary) do
+        line:SetText(line.title .. ": |cffffffff" .. values[i] .. "|r")
+    end
+    ui.summaryBar:SetShown(summary and not searching())
 end
 
 ---------------------------------------------------------------------------
 -- Window
 
-local function chip(label, value, x, y)
-    local b = toggle(ui.area, 60, 22, label, COLORS.chip, function()
+local function chip(label, value)
+    local b = category(ui.side, label, function()
         -- "Todo" with nothing typed goes back to the list.
         if value == nil and searchText() == "" then clearSearch(); return end
         filter = value
         ShoppingView:Refresh()
     end)
-    local width = math.ceil(b.label.GetStringWidth and b.label:GetStringWidth() or 50) + 20
-    if x + width > WIDTH then x, y = 0, y - 24 end
-    b:SetWidth(width)
-    b:SetPoint("TOPLEFT", x, y)
+    b:SetPoint("TOPLEFT", 6, -6 - #ui.chips * 24)
     b.value = value
     ui.chips[#ui.chips + 1] = b
-    return x + width + 4, y
 end
 
 local function createCard()
-    local card = CreateFrame("Frame", nil, ui.area)
-    card:SetPoint("TOPLEFT", 0, -192)
+    local card = inset(ui.area)
+    card:SetPoint("TOPLEFT", SIDE_WIDTH + 4, -CARD_TOP)
     card:SetPoint("BOTTOMRIGHT", 0, 0)
-    fill(card, 0, 0, 0, 0.45)
-    paintBorder(border(card), GOLD[1], GOLD[2], GOLD[3], 0.6)
     ui.card = card
-    ui.cardIcon = card:CreateTexture(nil, "ARTWORK")
-    ui.cardIcon:SetSize(34, 34)
-    ui.cardIcon:SetPoint("TOPLEFT", 8, -6)
+    ui.cardIcon = itemIcon(card, 38)
+    ui.cardIcon:SetPoint("TOPLEFT", 10, -10)
     ui.cardName = text(card, "GameFontNormalLarge")
-    ui.cardName:SetPoint("TOPLEFT", 50, -8)
-    ui.cardName:SetWidth(WIDTH - 300)
-    ui.recipient = button(card, 230, 24, "", function(self)
-        chooseChar(self, recipientKey or currentKey(), function(key)
-            recipientKey = key
-            refreshCard()
-        end)
+    ui.cardName:SetPoint("LEFT", ui.cardIcon, "RIGHT", 10, 0)
+    ui.cardName:SetWidth(PANE_WIDTH - 260)
+    ui.recipient = recipientControl(card, function(key)
+        recipientKey = key
+        refreshCard()
     end)
-    ui.recipient:SetPoint("TOPRIGHT", -8, -10)
+    ui.recipient:SetPoint("TOPRIGHT", -10, -16)
 
     local label = text(card, "GameFontNormal")
-    label:SetPoint("TOPLEFT", 10, -52)
+    label:SetPoint("TOPLEFT", 12, -64)
     label:SetText(L.SHOPPING_HOW_MANY)
-    ui.minus = button(card, 30, 26, "-", function() ui.quantity:SetText(tostring(math.max(1, quantity() - 1))); refreshCard() end)
-    ui.minus:SetPoint("TOPLEFT", 110, -45)
-    ui.quantity = numberBox(card, 54, function() if ui.add then refreshCard() end end)
+    ui.minus = button(card, 26, 22, "-", function() ui.quantity:SetText(tostring(math.max(1, quantity() - 1))); refreshCard() end)
+    ui.minus:SetPoint("TOPLEFT", 100, -59)
+    ui.quantity = numberBox(card, 48, function() if ui.add then refreshCard() end end)
     ui.quantity:SetPoint("LEFT", ui.minus, "RIGHT", 10, 0)
     ui.quantity:SetScript("OnEnterPressed", function(self) addSelected(); self:ClearFocus() end)
-    ui.plus = button(card, 30, 26, "+", function() ui.quantity:SetText(tostring(math.min(9999, quantity() + 1))); refreshCard() end)
+    ui.plus = button(card, 26, 22, "+", function() ui.quantity:SetText(tostring(math.min(9999, quantity() + 1))); refreshCard() end)
     ui.plus:SetPoint("LEFT", ui.quantity, "RIGHT", 6, 0)
     ui.shortcuts = {}
     for i, amount in ipairs(SHORTCUTS) do
-        local b = toggle(card, 36, 24, tostring(amount), COLORS.tab, function()
+        local b = button(card, 38, 22, tostring(amount), function()
             ui.quantity:SetText(tostring(amount))
             refreshCard()
         end)
-        b:SetPoint("LEFT", ui.plus, "RIGHT", 14 + (i - 1) * 40, 0)
+        b:SetPoint("LEFT", ui.plus, "RIGHT", 12 + (i - 1) * 40, 0)
         b.amount = amount
         ui.shortcuts[i] = b
     end
     local hint = text(card, "GameFontDisableSmall")
-    hint:SetPoint("LEFT", ui.shortcuts[#SHORTCUTS], "RIGHT", 10, 0)
+    hint:SetPoint("TOPRIGHT", -10, -86)
     hint:SetText(L.SHOPPING_OR_TYPE)
 
-    ui.need = text(card, "GameFontDisableSmall")
-    ui.need:SetPoint("TOPLEFT", 10, -78)
-    ui.materialScroll, ui.materialList = scrollArea(card, WIDTH - 40)
-    ui.materialScroll:SetPoint("TOPLEFT", 8, -92)
-    ui.materialScroll:SetPoint("BOTTOMRIGHT", -30, 38)
-    ui.add = button(card, WIDTH - 16, 28, L.SHOPPING_ADD_TO_LIST, addSelected)
-    ui.add:SetPoint("BOTTOM", 0, 6)
+    ui.need = text(card, "GameFontNormal")
+    ui.need:SetPoint("TOPLEFT", 12, -94)
+    ui.materialScroll, ui.materialList = scrollArea(card, PANE_WIDTH - 40)
+    ui.materialScroll:SetPoint("TOPLEFT", 8, -112)
+    ui.materialScroll:SetPoint("BOTTOMRIGHT", -26, 36)
+    ui.add = button(card, 220, 24, L.SHOPPING_ADD_TO_LIST, addSelected)
+    ui.add:SetPoint("BOTTOM", 0, 8)
 end
 
-local function create(parent)
-    local area = CreateFrame("Frame", nil, parent)
-    area:SetPoint("TOPLEFT", LEFT, TOP)
-    area:SetPoint("BOTTOMRIGHT", RIGHT, BOTTOM)
-    ui.area = area
+local function background(area, parent)
+    local rock = area:CreateTexture(nil, "BACKGROUND", nil, -2)
+    rock:SetTexture(ROCK, "REPEAT", "REPEAT")
+    rock:SetHorizTile(true)
+    rock:SetVertTile(true)
+    rock:SetPoint("TOPLEFT", parent, "TOPLEFT", 2, -21)
+    rock:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -2, 2)
+    local streaks = area:CreateTexture(nil, "BORDER")
+    atlas(streaks, "_UI-Frame-TopTileStreaks", 0, 0, 0, 0)
+    streaks:SetPoint("TOPLEFT", parent, "TOPLEFT", 4, -21)
+    streaks:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -4, -21)
+    streaks:SetHeight(43)
+end
 
+local function createSearch(parent)
+    local area = ui.area
     ui.search = CreateFrame("EditBox", nil, area, "SearchBoxTemplate")
-    ui.search:SetSize(WIDTH - 8, 28)
-    ui.search:SetPoint("TOPLEFT", 8, 0)
+    ui.search:SetSize(590, 22)
+    ui.search:SetPoint("TOPLEFT", parent, "TOPLEFT", 78, -32)
     ui.search:SetAutoFocus(false)
     -- HookScript keeps the template's own handling of the hint and the clear button.
     ui.search:HookScript("OnTextChanged", function() ShoppingView:Refresh() end)
@@ -857,57 +978,97 @@ local function create(parent)
         if ui.results[1] then choose(ui.results[1].result) end
     end)
 
-    local x, y = chip(L.SHOPPING_ALL, nil, 0, -36)
+    ui.side = inset(area)
+    ui.side:SetPoint("TOPLEFT", 0, -2)
+    ui.side:SetPoint("BOTTOMLEFT", 0, 0)
+    ui.side:SetWidth(SIDE_WIDTH)
+    chip(L.SHOPPING_ALL, nil)
     for _, id in ipairs(PROFESSIONS) do
         local name = PB.Catalog.Profession(id)
-        if name then x, y = chip(name, id, x, y) end
+        if name then chip(name, id) end
     end
-    chip(L.SHOPPING_MATERIALS, "materials", x, y)
+    chip(L.SHOPPING_MATERIALS, "materials")
 
-    ui.resultScroll, ui.resultList = scrollArea(area, WIDTH)
-    ui.resultTop = 66 - y
-    ui.resultScroll:SetPoint("TOPLEFT", 0, -ui.resultTop)
-    ui.resultScroll:SetWidth(WIDTH)
+    ui.resultPane = inset(area)
+    ui.resultScroll, ui.resultList = scrollArea(ui.resultPane, RESULT_WIDTH)
+    ui.resultScroll:SetPoint("TOPLEFT", 5, -5)
+    ui.resultScroll:SetWidth(RESULT_WIDTH)
     ui.more = text(ui.resultList, "GameFontDisableSmall", "CENTER")
-    ui.noResults = text(area, "GameFontHighlight", "CENTER")
-    ui.noResults:SetPoint("TOP", 0, -130)
-    createCard()
+    ui.noResults = text(ui.resultPane, "GameFontDisable", "CENTER")
+    ui.noResults:SetPoint("TOP", 0, -60)
+end
 
+local function createList()
+    local area = ui.area
+    ui.listPane = inset(area)
     for i, key in ipairs({ "product", "ah", "vendor" }) do
-        local b = toggle(area, 150, 24, "", COLORS.tab, function()
+        local b = panelTab(area, function()
             tab = key
             ShoppingView:Refresh()
         end)
-        b:SetPoint("TOPLEFT", (i - 1) * 154, -36)
+        if i == 1 then
+            b:SetPoint("BOTTOMLEFT", ui.listPane, "TOPLEFT", 60, -2)
+        else
+            b:SetPoint("LEFT", ui.tabs[i == 2 and "product" or "ah"], "RIGHT", 2, 0)
+        end
         ui.tabs[key] = b
     end
-    ui.listScroll, ui.list = scrollArea(area, WIDTH)
-    ui.listScroll:SetPoint("TOPLEFT", 0, -66)
-    ui.listScroll:SetWidth(WIDTH)
-    ui.empty = text(area, "GameFontHighlight", "CENTER")
-    ui.empty:SetPoint("TOP", 0, -200)
-    ui.empty:SetWidth(WIDTH - 60)
+
+    local headers = CreateFrame("Frame", nil, ui.listPane)
+    headers:SetSize(LIST_WIDTH, 20)
+    headers:SetPoint("TOPLEFT", 5, -4)
+    header(headers, 0, 58, L.SHOPPING_COLUMN_MISSING)
+    header(headers, 58, LIST_WIDTH - 58 - 215, L.SHOPPING_COLUMN_ITEM)
+    header(headers, LIST_WIDTH - 215, 70, L.SHOPPING_SOURCE_AH)
+    header(headers, LIST_WIDTH - 145, 70, L.SHOPPING_SOURCE_VENDOR)
+    ui.craftHeader = header(headers, LIST_WIDTH - 75, 75, L.SHOPPING_SOURCE_CRAFT)
+
+    ui.listScroll, ui.list = scrollArea(ui.listPane, LIST_WIDTH)
+    ui.listScroll:SetPoint("TOPLEFT", 5, -26)
+    ui.listScroll:SetWidth(LIST_WIDTH)
+    ui.empty = text(ui.listPane, "GameFontDisable", "CENTER")
+    ui.empty:SetPoint("TOP", 0, -140)
+    ui.empty:SetWidth(WIDTH - 80)
     ui.empty:SetWordWrap(true)
 
-    ui.summary = {}
-    local width = (WIDTH - 12) / 3
-    for i, title in ipairs({ L.SHOPPING_SUM_AH, L.SHOPPING_SUM_CRAFT, L.SHOPPING_SUM_HAVE }) do
-        local box = CreateFrame("Frame", nil, area)
-        box:SetSize(width, 40)
-        box:SetPoint("BOTTOMLEFT", (i - 1) * (width + 6), 30)
-        fill(box, 0, 0, 0, 0.35)
-        paintBorder(border(box), 0.6, 0.5, 0.3, 0.45)
-        box.title = text(box, "GameFontDisableSmall")
-        box.title:SetPoint("TOPLEFT", 8, -6)
-        box.title:SetText(title)
-        box.value = text(box, "GameFontHighlight")
-        box.value:SetPoint("BOTTOMLEFT", 8, 7)
-        ui.summary[i] = box
+    -- Totals in the gold-edged strip that native windows use for money.
+    local bar = CreateFrame("Frame", nil, area)
+    bar:SetSize(WIDTH, 20)
+    bar:SetPoint("BOTTOMLEFT", 0, 29)
+    local ok, edge = pcall(CreateFrame, "Frame", nil, bar, "ThinGoldEdgeTemplate")
+    if ok and edge then
+        edge:SetPoint("TOPLEFT")
+        edge:SetPoint("BOTTOMRIGHT")
     end
-    ui.undo = button(area, 110, 22, L.SHOPPING_UNDO, function() PB.Shopping.Undo() end)
+    ui.summaryBar = bar
+    -- The edge is a child frame, so the text needs one above it.
+    local words = CreateFrame("Frame", nil, bar)
+    words:SetAllPoints()
+    words:SetFrameLevel(bar:GetFrameLevel() + 3)
+    ui.summary = {}
+    for i, title in ipairs({ L.SHOPPING_SUM_AH, L.SHOPPING_SUM_CRAFT, L.SHOPPING_SUM_HAVE }) do
+        local line = text(words, "GameFontNormalSmall", "CENTER")
+        line:SetPoint("LEFT", (i - 1) * WIDTH / 3, 0)
+        line:SetWidth(WIDTH / 3)
+        line.title = title
+        ui.summary[i] = line
+    end
+    ui.undo = button(area, 130, 22, L.SHOPPING_UNDO, function() PB.Shopping.Undo() end)
     ui.undo:SetPoint("BOTTOMLEFT", 0, 0)
-    ui.clearDone = button(area, 170, 22, L.SHOPPING_CLEAR_DONE, function() PB.Shopping.ClearDone() end)
+    ui.clearDone = button(area, 180, 22, L.SHOPPING_CLEAR_DONE, function() PB.Shopping.ClearDone() end)
     ui.clearDone:SetPoint("BOTTOMRIGHT", 0, 0)
+end
+
+local function create(parent)
+    local area = CreateFrame("Frame", nil, parent)
+    area:SetPoint("TOPLEFT", LEFT, TOP)
+    area:SetPoint("BOTTOMRIGHT", RIGHT, BOTTOM)
+    ui.area = area
+
+    background(area, parent)
+    createSearch(parent)
+    createCard()
+    createList()
 
     ShoppingView.area = area
     ShoppingView.controls = { search = ui.search, quantity = ui.quantity, add = ui.add, undo = ui.undo,
@@ -918,14 +1079,14 @@ end
 function ShoppingView:Refresh()
     if not ui.area or not ui.area:IsShown() then return end
     local found = searching()
-    for _, b in ipairs(ui.chips) do
-        b:SetShown(found)
-        light(b, found and b.value == filter)
-    end
+    for _, b in ipairs(ui.chips) do chooseCategory(b, found and b.value == filter) end
+    ui.side:SetShown(found)
+    ui.resultPane:SetShown(found)
     ui.resultScroll:SetShown(found)
     refreshResults()
     refreshCard()
     for _, b in pairs(ui.tabs) do b:SetShown(not found) end
+    ui.listPane:SetShown(not found)
     ui.listScroll:SetShown(not found)
     refreshList()
     ui.undo:SetShown(not found)
