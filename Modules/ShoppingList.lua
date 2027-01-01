@@ -106,6 +106,10 @@ function Shopping.Undo()
     return true
 end
 
+function Shopping.CanUndo()
+    return #undoStack > 0
+end
+
 function Shopping.ClearDone()
     local entries = store().entries
     local removed, kept = {}, {}

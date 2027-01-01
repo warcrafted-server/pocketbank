@@ -23,6 +23,7 @@ local BAG_ICON = "Interface\\Icons\\INV_Misc_Bag_08"
 local MAIL_ICON = "Interface\\Icons\\INV_Letter_15"
 local EQUIPMENT_ICON = "Interface\\Icons\\INV_Helmet_03"
 local REST_ICON = "Interface\\Icons\\Spell_Nature_Sleep"
+local SHOPPING_ICON = "Interface\\Icons\\INV_Misc_Note_01"
 local QUALITY_BORDER = 130839
 local SLOT_HIGHLIGHT = 130718
 local ROCK_BACKGROUND = 374155
@@ -44,6 +45,7 @@ local VIEWS = {
     { key = "mail", icon = MAIL_ICON, label = "MAIL", title = "MAIL_TITLE", mail = true,
       empty = "NO_MAIL_DATA", emptyOther = "NO_MAIL_DATA_OTHER", slotAtlas = "bags-item-slot64" },
     { key = "rest", icon = REST_ICON, label = "REST", rest = true, slotAtlas = "bags-item-slot64" },
+    { key = "shopping", icon = SHOPPING_ICON, label = "SHOPPING", shopping = true, slotAtlas = "bags-item-slot64" },
 }
 local view = VIEWS[1]
 
@@ -616,7 +618,7 @@ function BankWindow:Refresh()
     local char = currentChar()
     local isPlayer = viewedKey() == (PB.DB and PB.DB.GetCharKey())
     -- A character search takes over the grid while it has text.
-    local searching = searchText ~= "" and not view.paperdoll
+    local searching = searchText ~= "" and not view.paperdoll and not view.shopping
     setPortrait(char)
     updateSelector(char)
     for _, tab in ipairs(frame.sideTabs) do
@@ -625,6 +627,7 @@ function BankWindow:Refresh()
 
     local equipmentView = PB.UI.EquipmentView
     if view.paperdoll then PB.UI.RestView:Hide() end
+    if not view.shopping then PB.UI.ShoppingView:Hide() end
     local paperdoll = view.paperdoll and equipmentView ~= nil
     for _, part in ipairs(frame.gridParts) do part:SetShown(not paperdoll) end
     if frame.searchBox then frame.searchBox:SetShown(not paperdoll) end
@@ -653,6 +656,20 @@ function BankWindow:Refresh()
         return
     end
     PB.UI.RestView:Hide()
+
+    if view.shopping then
+        for _, part in ipairs(frame.gridParts) do part:Hide() end
+        for _, slot in ipairs(slots) do slot:Hide() end
+        frame.notice:Hide()
+        frame.footer:Hide()
+        hideSelector()
+        frame.searchBox:Hide()
+        frame.moneyLabel:Hide()
+        frame:SetHeight(HEIGHT)
+        setTitle(L.SHOPPING_TITLE)
+        PB.UI.ShoppingView:Show(frame)
+        return
+    end
 
     if searching and PB.Search then
         local results, total = PB.Search.Find(searchText)
@@ -760,6 +777,7 @@ PB.RegisterCallback("BAGS_SCANNED", refreshIfShown)
 PB.RegisterCallback("MAIL_SCANNED", refreshIfShown)
 PB.RegisterCallback("EQUIPMENT_SCANNED", refreshIfShown)
 PB.RegisterCallback("REST_CHANGED", function() if view.rest then refreshIfShown() end end)
+PB.RegisterCallback("SHOPPING_CHANGED", function() if view.shopping then refreshIfShown() end end)
 PB.RegisterCallback("CHAR_DELETED", function(key)
     -- The deleted character cannot stay on screen, so the window returns to
     -- the logged-in one, as selecting a character does.

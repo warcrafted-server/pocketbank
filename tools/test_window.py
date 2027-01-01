@@ -232,7 +232,8 @@ def main():
     check(lua.eval("PocketBankFrame.title") == "Banco de Abel", "reopening keeps the selected character")
 
     # 0.3.0: bags view
-    check(lua.eval("#PocketBankFrame.sideTabs") == 5, "bank, bags, equipment, mail and rest side tabs")
+    check(lua.eval("#PocketBankFrame.sideTabs == 6 and PocketBankFrame.sideTabs[5].view.rest and PocketBankFrame.sideTabs[6].view.shopping"),
+          "bank, bags, equipment, mail, rest and shopping side tabs")
     check(lua.eval("PocketBankFrame.sideTabs[1].selected.shown") is True, "bank tab selected by default")
     lua.execute("""
         PocketBankDB.chars["Player-6947-0000AAAA"].bags = { scanned = 1794871143, tabs = {

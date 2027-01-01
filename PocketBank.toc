@@ -34,6 +34,7 @@ Modules/ShoppingList.lua
 UI/BankWindow.lua
 UI/EquipmentView.lua
 UI/RestView.lua
+UI/ShoppingView.lua
 UI/MinimapButton.lua
 UI/Web.lua
 UI/Options.lua
