@@ -19,6 +19,7 @@ PB.CatalogData.recipes = PB.CatalogData.recipes .. [[
 990002	900002	1	171	Polvo preparado	Prepared Dust	900003:2
 990003	900003	1	171	Esencia refinada	Refined Essence	900002:1
 990004	900005	1	171	Poción doble	Double Potion	900001:2
+990005	900005	1	171	Receta fantasma	Ghost Recipe	900001:1,999999:1
 ]]
 PB.CatalogData.professions[171] = { 'Alquimia', 'Alchemy' }
 """
@@ -85,6 +86,7 @@ def main():
     check(lua, "PB.Catalog.Item(900001).name == 'Poción de curación'", "loads generated catalogue and selects esES names")
     check(lua, "(function() local rows=PB.Catalog.Search('pocion cura'); for _, row in ipairs(rows) do if row.id == 900001 then return true end end return false end)()",
           "search ignores accents and requires every word")
+    check(lua, "PB.Catalog.Recipe(990005) == nil and PB.Catalog.UsedIn(999999) == 0", "recipe with an unknown reagent is hidden")
     check(lua, "PB.Catalog.Recipe(990001).yield == 3 and PB.Catalog.Recipe(990001).profession == 'Alquimia' and PB.Catalog.RecipesFor(900004)[1].id == 990001",
           "recipe yield and product index are available")
     check(lua, "PB.Catalog.Search('BREBAJE CLARO')[1].kind == 'recipe'", "search is case-insensitive and finds recipes")

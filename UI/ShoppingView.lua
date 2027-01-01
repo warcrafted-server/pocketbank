@@ -433,6 +433,7 @@ end
 local function resultDetail(result)
     if result.kind == "item" then
         local used = PB.Catalog.UsedIn(result.id)
+        if used == 1 then return L.SHOPPING_USED_IN_ONE end
         return used > 0 and string.format(L.SHOPPING_USED_IN, used) or L.SHOPPING_ITEM
     end
     local names = {}

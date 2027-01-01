@@ -61,19 +61,26 @@ local function parse()
                 name = localeName(fields[5] or "", fields[6] or ""),
                 reagents = {},
             }
+            local known = true
             for pair in string.gmatch(fields[7] or "", "[^,]+") do
                 local item, count = string.match(pair, "^(%d+):(%d+)$")
                 if item then
                     item = tonumber(item)
                     recipe.reagents[#recipe.reagents + 1] = { id = item, count = tonumber(count) }
-                    parsed.usedIn[item] = (parsed.usedIn[item] or 0) + 1
+                    known = known and parsed.items[item] ~= nil
                 end
             end
-            parsed.recipes[id] = recipe
-            if recipe.product > 0 then
-                local list = parsed.byProduct[recipe.product] or {}
-                parsed.byProduct[recipe.product] = list
-                list[#list + 1] = recipe
+            -- A reagent without a name is not in this client, so the recipe cannot be shopped for.
+            if known then
+                parsed.recipes[id] = recipe
+                for _, reagent in ipairs(recipe.reagents) do
+                    parsed.usedIn[reagent.id] = (parsed.usedIn[reagent.id] or 0) + 1
+                end
+                if recipe.product > 0 then
+                    local list = parsed.byProduct[recipe.product] or {}
+                    parsed.byProduct[recipe.product] = list
+                    list[#list + 1] = recipe
+                end
             end
         end
     end
