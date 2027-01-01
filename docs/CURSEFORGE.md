@@ -1,65 +1,48 @@
-# English
+# Ficha de CurseForge: PocketBank
 
-![PocketBank](https://campfire.techmarc.es/curseforge/pocketbank-portada-en.jpg)
+## 1. Datos del proyecto
 
-**Your bank, from anywhere.** See the bank, bags, gear and mail of every character of your account, in a window that looks just like the game's own bank. A modern alternative to BankItems.
+| Campo | Valor |
+|---|---|
+| Nombre | `PocketBank – Alt Bank, Bags & Mail Viewer` |
+| Juego / tipo | World of Warcraft → Addons |
+| Categorías | Bags & Inventory |
+| Versión de juego | WoW Forever (Interface 16001) |
+| Logo | `docs/img/logo.png` (400×400) |
+| Licencia | «Custom License» → WNCL-1.0, con el texto entero de `LICENSE` pegado, nunca un enlace |
+| Wiki | `https://campfire.techmarc.es/pocketbank` |
+| Source | `https://github.com/warcrafted-server/pocketbank` |
+| Issues | las del propio CurseForge |
+| Website (Social links) | `https://campfire.techmarc.es` |
+| Donaciones | `https://buymeacoffee.com/campfireaddons` |
+| Project ID | 1811209 |
 
-![How many of an item each character has](https://campfire.techmarc.es/curseforge/pocketbank-recuento-en.jpg)
+## 2. Resumen (Summary)
 
-- **Who has it?** Hover any item and its tooltip says how many each of your characters holds, and where.
-- **Search the whole account:** type part of a name and see everything that matches, with its total.
-- **No more lost mail:** it warns you when the mail of any of your characters is about to expire.
-- **Shopping list:** note down what you want to craft or buy and see what is missing, counting what all your characters already have. The list follows you to the auction house and the mailbox.
-- **Who is rested?** The rested experience of every character, and when each one will be full.
+```
+See the bank, bags, gear and mail of every character from anywhere. Search the whole account, keep a shopping list, check who is rested and get warned before your mail expires. A modern BankItems alternative.
+```
 
-![The shopping list](https://campfire.techmarc.es/curseforge/pocketbank-compra-en.jpg)
+## 3. Descripción
 
-![The rested experience of every character](https://campfire.techmarc.es/curseforge/pocketbank-descanso-en.jpg)
+En [CURSEFORGE_DESCRIPCION.md](CURSEFORGE_DESCRIPCION.md): se copia y se pega entera.
 
-![The mail of a character, with the days left](https://campfire.techmarc.es/curseforge/pocketbank-correo-en.jpg)
+## 4. Galería
 
-## How to use it
-1. Install it and visit the bank and a mailbox once with each character. Bags and gear save themselves.
-2. Click its minimap icon, anywhere.
-3. Pick a character at the top and use the tabs on the right: bank, bags, gear and mail.
+En este orden, desde `addons-web/curseforge/pocketbank/` (se hacen con `herramientas/laminas.py`):
 
-**Good to know:** options are in Esc → Options → AddOns → PocketBank. There you can also delete a character you no longer play.
+| Archivo | Título |
+|---|---|
+| `pocketbank-1.jpg` | `Your bank, from anywhere` |
+| `pocketbank-2.jpg` | `A shopping list for what you want to make` |
+| `pocketbank-3.jpg` | `It follows you to the auction house` |
+| `pocketbank-4.jpg` | `Which of your characters is rested?` |
+| `pocketbank-5.jpg` | `Hover any item to see who has it` |
+| `pocketbank-6.jpg` | `Search every character at once` |
+| `pocketbank-7.jpg` | `A warning before your mail expires` |
+| `pocketbank-8.jpg` | `Their gear, piece by piece` |
 
-It does not need any other addon. In English and Spanish.
+## 5. Cada publicación
 
-**More Campfire Addons:** [Trailwise](https://campfire.techmarc.es/trailwise) · [FishForever](https://campfire.techmarc.es/fishforever) · [VeinAndBloom](https://campfire.techmarc.es/veinandbloom) · [ProfessionWise](https://campfire.techmarc.es/professionwise) · [AllRounder](https://campfire.techmarc.es/allrounder) · [WeHeal](https://campfire.techmarc.es/weheal) · [LuaGuard](https://campfire.techmarc.es/luaguard) · [Best Icon](https://campfire.techmarc.es/besticon). Missing something? [Suggest it](https://campfire.techmarc.es/ideas/pocketbank).
-
-**[Illustrated guide](https://campfire.techmarc.es/pocketbank)** · Free for non-commercial use ([WNCL-1.0](https://github.com/warcrafted-server/pocketbank/blob/main/LICENSE)). Not affiliated with Blizzard Entertainment.
-
----
-
-# Español
-
-**Tu banco, desde cualquier sitio.** Mira el banco, las bolsas, el equipo y el correo de todos los personajes de tu cuenta, en una ventana igual que la del banco del juego. Alternativa moderna a BankItems.
-
-![Cuántos tiene cada personaje de un objeto](https://campfire.techmarc.es/curseforge/pocketbank-recuento-es.jpg)
-
-- **¿Quién lo tiene?** Pasa el ratón por cualquier objeto y verás cuántos tiene cada personaje, y dónde.
-- **Busca en toda la cuenta:** escribe parte de un nombre y sale todo lo que coincide, con su total.
-- **Ni un correo perdido:** te avisa cuando el correo de alguno de tus personajes está a punto de caducar.
-- **Lista de la compra:** apunta lo que quieres fabricar o comprar y mira qué falta, contando lo que ya tienen todos tus personajes. La lista te acompaña a la subasta y al buzón.
-- **¿Quién está descansado?** La experiencia descansada de cada personaje, y cuándo llegará cada uno al máximo.
-
-![La lista de la compra](https://campfire.techmarc.es/curseforge/pocketbank-compra-es.jpg)
-
-![El descanso de todos los personajes](https://campfire.techmarc.es/curseforge/pocketbank-descanso-es.jpg)
-
-![El correo de un personaje, con los días que quedan](https://campfire.techmarc.es/curseforge/pocketbank-correo-es.jpg)
-
-## Cómo se usa
-1. Instálalo y visita una vez el banco y un buzón con cada personaje. Las bolsas y el equipo se guardan solos.
-2. Haz clic en su icono del minimapa, estés donde estés.
-3. Elige un personaje arriba y usa las pestañas de la derecha: banco, bolsas, equipo y correo.
-
-**Conviene saber:** las opciones están en Esc → Opciones → AddOns → PocketBank. Ahí también puedes borrar un personaje que ya no uses.
-
-No necesita ningún otro addon. En español e inglés.
-
-**Más addons de Campfire:** [Trailwise](https://campfire.techmarc.es/es/trailwise) · [FishForever](https://campfire.techmarc.es/es/fishforever) · [VeinAndBloom](https://campfire.techmarc.es/es/veinandbloom) · [ProfessionWise](https://campfire.techmarc.es/es/professionwise) · [AllRounder](https://campfire.techmarc.es/es/allrounder) · [WeHeal](https://campfire.techmarc.es/es/weheal) · [LuaGuard](https://campfire.techmarc.es/es/luaguard) · [Best Icon](https://campfire.techmarc.es/es/besticon). ¿Echas algo en falta? [Sugiérelo](https://campfire.techmarc.es/es/ideas/pocketbank).
-
-**[Guía con imágenes](https://campfire.techmarc.es/pocketbank)** · Gratis para uso no comercial ([WNCL-1.0](https://github.com/warcrafted-server/pocketbank/blob/main/LICENSE)). Sin relación con Blizzard Entertainment.
+- El registro de cambios sale de `docs/RELEASE_NOTES.md`.
+- Si la versión cambia lo que cuentan la descripción, el resumen o las capturas, se actualiza en el mismo commit y se pega el texto nuevo en CurseForge.
