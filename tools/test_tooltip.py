@@ -120,6 +120,7 @@ function NewTooltip(name)
         if not id then return nil end
         return "Item " .. id, "|cffa335ee|Hitem:" .. id .. ":0:0:0|h[Item " .. id .. "]|h|r"
     end
+    function tooltip:AddLine() end
     function tooltip:AddDoubleLine(left, right, lr, lg, lb, rr, rg, rb)
         self.lines[#self.lines + 1] = {
             left = left, right = right,
@@ -189,6 +190,8 @@ def boot(scenario="", pre=""):
         if chunk is None:
             raise SystemExit(f"cannot load {name}")
         chunk("PocketBank", pb)
+        if name == "Modules/Tooltip.lua":
+            lua.execute("FRAMES[#FRAMES].scripts.OnEvent(FRAMES[#FRAMES], 'PLAYER_LOGIN')")
     if scenario:
         lua.execute(scenario)
     return lua
