@@ -9,6 +9,12 @@
 - **Who has it?** Hover any item and its tooltip says how many each of your characters holds, and where.
 - **Search the whole account:** type part of a name and see everything that matches, with its total.
 - **No more lost mail:** it warns you when the mail of any of your characters is about to expire.
+- **Shopping list:** note down what you want to craft or buy and see what is missing, counting what all your characters already have. The list follows you to the auction house and the mailbox.
+- **Who is rested?** The rested experience of every character, and when each one will be full.
+
+![The shopping list](https://campfire.techmarc.es/curseforge/pocketbank-compra-en.jpg)
+
+![The rested experience of every character](https://campfire.techmarc.es/curseforge/pocketbank-descanso-en.jpg)
 
 ![The mail of a character, with the days left](https://campfire.techmarc.es/curseforge/pocketbank-correo-en.jpg)
 
@@ -36,6 +42,12 @@ It does not need any other addon. In English and Spanish.
 - **¿Quién lo tiene?** Pasa el ratón por cualquier objeto y verás cuántos tiene cada personaje, y dónde.
 - **Busca en toda la cuenta:** escribe parte de un nombre y sale todo lo que coincide, con su total.
 - **Ni un correo perdido:** te avisa cuando el correo de alguno de tus personajes está a punto de caducar.
+- **Lista de la compra:** apunta lo que quieres fabricar o comprar y mira qué falta, contando lo que ya tienen todos tus personajes. La lista te acompaña a la subasta y al buzón.
+- **¿Quién está descansado?** La experiencia descansada de cada personaje, y cuándo llegará cada uno al máximo.
+
+![La lista de la compra](https://campfire.techmarc.es/curseforge/pocketbank-compra-es.jpg)
+
+![El descanso de todos los personajes](https://campfire.techmarc.es/curseforge/pocketbank-descanso-es.jpg)
 
 ![El correo de un personaje, con los días que quedan](https://campfire.techmarc.es/curseforge/pocketbank-correo-es.jpg)
 

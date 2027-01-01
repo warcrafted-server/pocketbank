@@ -5,6 +5,16 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.11.0] - 2027-01-01
+
+### Añadido
+
+- **Lista de la compra:** una pestaña nueva para apuntar objetos o recetas, y cuántos, para ti o para otro de tus personajes. Dice qué materiales hacen falta, cuántos tenéis ya entre todos y qué queda por comprar, en la subasta o al vendedor.
+- En la casa de subastas, la lista sale al lado con un botón para buscar cada cosa, y lo que compras se va tachando solo.
+- En el buzón, **Preparar envío** pone el destinatario y adjunta la cantidad justa para el personaje que la necesita. El envío lo haces tú.
+- Botón **A la compra** en la ventana de profesiones.
+- **Descanso de cada personaje:** una pestaña con la experiencia descansada de todos y cuándo llegarán al máximo. La de los que no están conectados es una estimación.
+
 ### Cambiado
 
 - En el recuadro de un objeto, quién lo tiene y cuántos va en un bloque aparte, al final, sin partir en dos los precios.

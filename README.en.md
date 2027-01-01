@@ -4,7 +4,7 @@
 
 Addon for **WoW Forever** (Interface 16001) that shows the bank, bags, gear and mail of your character, and those of the other characters on your account, without visiting the bank. A modern alternative to BankItems, which is no longer supported.
 
-> **Status:** version 0.10.0. New features arrive in small, regular updates.
+> **Status:** version 0.11.0. New features arrive in small, regular updates.
 
 ![Bank of a character](docs/img/capturas/PocketBank-0.10.0-banco.png)
 
@@ -15,6 +15,10 @@ Addon for **WoW Forever** (Interface 16001) that shows the bank, bags, gear and 
 ![Gear of a character](docs/img/capturas/PocketBank-0.10.0-equipo.png)
 
 ![Account-wide search](docs/img/capturas/PocketBank-0.10.0-buscar.png)
+
+![Shopping list](docs/img/capturas/PocketBank-0.11.0-compra-productos.png)
+
+![Rest of every character](docs/img/capturas/PocketBank-0.11.0-descanso.png)
 
 ## Requirements
 
@@ -33,6 +37,19 @@ From the CurseForge app (select your Forever installation) or at https://www.cur
 5. When you log in, one line in the chat warns you if the mail of any of your characters expires in three days or less. You also see it when you hover the minimap button.
 6. Anywhere in the game (bags, chat, vendors, auction house…), an item's tooltip shows how many each character has and where, and the total when several have it. Shift + click in the window links it in chat.
 7. To find an item, type part of its name in the search box: it shows the matches of the whole account, one per item with its total (up to 80).
+
+### Shopping list
+
+1. Open the **Shopping** tab (the bottom one), type a name or pick a profession, say how many and for whom, and press **Add to list**. You can also use the **Add to list** button in the professions window.
+2. **By product** shows everything you noted down and its materials; **Auction house** and **Vendor**, what is left to buy in each place.
+3. At the auction house the list opens on the side: **Search** looks for that item. What you buy is ticked off on its own.
+4. At the mailbox, **Prepare shipment** fills in the recipient and attaches just enough. Check the letter and send it.
+
+The list shown at the auction house and the mailbox can be turned off in the options.
+
+### Rest
+
+The **Rest of your characters** tab sorts them by rested experience. Click one to see its bags. For characters you are not playing it is worked out from the time gone by.
 
 The 3D model of the gear is shown for the logged-in character and for others of the same race and sex; for other races the game does not allow loading it.
 

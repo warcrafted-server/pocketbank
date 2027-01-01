@@ -4,7 +4,7 @@
 
 Addon para **WoW Forever** (Interface 16001) que muestra el banco, las bolsas, el equipo y el correo de tu personaje, y también los de los demás personajes de tu cuenta, sin tener que visitar el banco. Alternativa moderna a BankItems, que ya no tiene soporte.
 
-> **Estado:** versión 0.10.0. Las novedades llegan en actualizaciones pequeñas y periódicas.
+> **Estado:** versión 0.11.0. Las novedades llegan en actualizaciones pequeñas y periódicas.
 
 ![Banco de un personaje](docs/img/capturas/PocketBank-0.10.0-banco.png)
 
@@ -15,6 +15,10 @@ Addon para **WoW Forever** (Interface 16001) que muestra el banco, las bolsas, e
 ![Equipo de un personaje](docs/img/capturas/PocketBank-0.10.0-equipo.png)
 
 ![Buscador de toda la cuenta](docs/img/capturas/PocketBank-0.10.0-buscar.png)
+
+![Lista de la compra](docs/img/capturas/PocketBank-0.11.0-compra-productos.png)
+
+![Descanso de todos los personajes](docs/img/capturas/PocketBank-0.11.0-descanso.png)
 
 ## Requisitos
 
@@ -33,6 +37,19 @@ Desde la aplicación de CurseForge (elige tu instalación de Forever) o en https
 5. Al entrar al juego, una línea en el chat avisa si el correo de alguno de tus personajes caduca en tres días o menos. También se ve al pasar el ratón por el botón del minimapa.
 6. En cualquier parte del juego (bolsas, chat, vendedores, subasta…), el tooltip de un objeto indica cuántos tiene cada personaje y dónde, y el total si lo tienen varios. Mayús + clic en la ventana lo enlaza en el chat.
 7. Para encontrar un objeto, escribe parte de su nombre en la caja de búsqueda: salen los que coinciden en toda la cuenta, uno por objeto con el total (hasta 80).
+
+### Lista de la compra
+
+1. Abre la pestaña **Compra** (la de abajo), escribe un nombre o elige una profesión, di cuántas y para quién, y pulsa **Añadir a la lista**. También puedes hacerlo con el botón **A la compra** de la ventana de profesiones.
+2. **Por producto** enseña cada cosa apuntada y sus materiales; **Ir a la subasta** y **Vendedor**, lo que queda por comprar en cada sitio.
+3. En la casa de subastas, la lista sale al lado: **Buscar** busca ese objeto. Lo comprado se tacha solo.
+4. En el buzón, **Preparar envío** pone el destinatario y adjunta lo justo. Revisa la carta y envíala.
+
+La lista que sale en la subasta y el buzón se puede quitar en las opciones.
+
+### Descanso
+
+La pestaña **Descanso de tus personajes** los ordena por experiencia descansada. Haz clic en uno para ver sus bolsas. La de los que no están conectados se calcula con el tiempo que ha pasado.
 
 El modelo 3D del equipo sale en el personaje conectado y en los de su misma raza y sexo; con otras razas el juego no permite cargarlo.
 
