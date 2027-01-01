@@ -289,7 +289,7 @@ def test_panel_registered_on_login():
     lua.execute('FireEvent("PLAYER_LOGIN")')
     check(value(lua, "#SETTINGS.categories") == 1, "one options category after PLAYER_LOGIN")
     check(value(lua, "SETTINGS.categories[1].name") == "PocketBank", "the category is titled PocketBank")
-    check(value(lua, "#SETTINGS.proxies") == 2, "two proxy settings")
+    check(value(lua, "#SETTINGS.proxies") == 3, "three proxy settings")
     check(value(lua, "SETTINGS.proxies[1].variable") == "PocketBank_MinimapShown",
           "the minimap setting keeps its variable name")
     check(value(lua, "SETTINGS.proxies[1].kind") == "boolean", "the minimap setting is a boolean")
@@ -306,8 +306,15 @@ def test_panel_registered_on_login():
     check(value(lua, "SETTINGS.proxies[2].defaultValue") is True, "the tooltip counts default to on")
     check(value(lua, "SETTINGS.proxies[2].category == SETTINGS.categories[1]") is True,
           "the tooltip setting lives in the addon category")
+    check(value(lua, "SETTINGS.proxies[3].variable") == "PocketBank_ShoppingPanel",
+          "the floating shopping panel has its own setting")
+    check(value(lua, "SETTINGS.proxies[3].defaultValue") is True,
+          "the floating shopping panel is on by default")
+    check(value(lua, "SETTINGS.checkboxes[3].tooltip") ==
+          "Opens a small shopping list when you visit the auction house or mailbox.",
+          "the shopping setting explains where the panel appears")
 
-    check(value(lua, "#SETTINGS.checkboxes") == 2, "two checkboxes")
+    check(value(lua, "#SETTINGS.checkboxes") == 3, "three checkboxes")
     check(value(lua, "SETTINGS.checkboxes[1].setting == SETTINGS.proxies[1]") is True,
           "the first checkbox drives the minimap setting")
     check(value(lua, "SETTINGS.checkboxes[1].category == SETTINGS.categories[1]") is True,
@@ -325,7 +332,7 @@ def test_panel_registered_on_login():
           "the category is handed to the client")
 
     lua.execute('FireEvent("PLAYER_LOGIN")')
-    check(value(lua, "#SETTINGS.categories") == 1 and value(lua, "#SETTINGS.proxies") == 2,
+    check(value(lua, "#SETTINGS.categories") == 1 and value(lua, "#SETTINGS.proxies") == 3,
           "the panel is registered only once")
 
 
@@ -497,7 +504,7 @@ def test_saved_data_section():
           "the button row is named in the player's language")
     check(value(lua, BUTTON + ".buttonText") == "Delete...", "the button offers to delete")
     check(value(lua, BUTTON + ".tooltip") == DELETE_TIP, "the button explains what it removes")
-    check(value(lua, "#SETTINGS.checkboxes") == 2 and value(lua, "#SETTINGS.registered") == 1,
+    check(value(lua, "#SETTINGS.checkboxes") == 3 and value(lua, "#SETTINGS.registered") == 1,
           "the checkboxes and the category are still registered")
 
 
@@ -624,7 +631,7 @@ def test_delete_cancelled():
 
 def test_without_saved_data_api():
     lua = boot()
-    check(value(lua, "#SETTINGS.checkboxes") == 2, "the checkboxes work without the initializers")
+    check(value(lua, "#SETTINGS.checkboxes") == 3, "the checkboxes work without the initializers")
     check(value(lua, "#SETTINGS.registered") == 1, "the category is still handed to the client")
     check(value(lua, "#SETTINGS.categories[1].layout.initializers") == 0,
           "no row is added when the client lacks the initializers")

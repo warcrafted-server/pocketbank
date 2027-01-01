@@ -86,6 +86,20 @@ local function setUpdates(setting, value)
     PB.Updates.SetEnabled(value)
 end
 
+local function shoppingPanelShown()
+    local settings = getSettings()
+    return not (type(settings) == "table" and settings.shoppingPanel == false)
+end
+
+local function setShoppingPanelShown(setting, value)
+    if value == nil then value = setting end
+    local settings = getSettings()
+    if settings then settings.shoppingPanel = value and true or false end
+    if not value and PB.UI and PB.UI.ShoppingPanel and PB.UI.ShoppingPanel.Hide then
+        PB.UI.ShoppingPanel:Hide()
+    end
+end
+
 local function plainName(entry)
     local char = entry.char
     if type(char) ~= "table" then
@@ -266,6 +280,9 @@ local function register()
                 "boolean", PB.L.OPT_UPDATES, true, PB.Updates.IsEnabled, setUpdates)
             Settings.CreateCheckbox(panel, updatesSetting, PB.L.OPT_UPDATES_TIP)
         end
+        local shoppingSetting = Settings.RegisterProxySetting(panel, "PocketBank_ShoppingPanel",
+            "boolean", PB.L.OPT_SHOPPING_PANEL, true, shoppingPanelShown, setShoppingPanelShown)
+        Settings.CreateCheckbox(panel, shoppingSetting, PB.L.OPT_SHOPPING_PANEL_TIP)
         -- A client missing the initializers or the menu must never lose the
         -- checkboxes above, so the extra rows stay behind type checks.
         if type(layout) == "table" and type(layout.AddInitializer) == "function" then

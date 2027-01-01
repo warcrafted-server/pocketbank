@@ -31,10 +31,12 @@ Modules/Search.lua
 Data/Catalog.lua
 Modules/Catalog.lua
 Modules/ShoppingList.lua
+Modules/ShoppingGame.lua
 UI/BankWindow.lua
 UI/EquipmentView.lua
 UI/RestView.lua
 UI/ShoppingView.lua
+UI/ShoppingPanel.lua
 UI/MinimapButton.lua
 UI/Web.lua
 UI/Options.lua
