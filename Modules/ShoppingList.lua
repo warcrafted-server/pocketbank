@@ -15,6 +15,7 @@ local function store()
     if type(db.entries) ~= "table" then db.entries = {} end
     if type(db.transit) ~= "table" then db.transit = {} end
     if type(db.bought) ~= "table" then db.bought = {} end
+    if type(db.source) ~= "table" then db.source = {} end
     return db
 end
 
@@ -146,6 +147,19 @@ function Shopping.SetPart(id, itemID, spellID)
     return true
 end
 
+-- Where the player wants to buy an item ("ah" or "vendor"), the same for every product.
+function Shopping.Source(itemID)
+    return store().source[itemID] or (PB.Catalog and PB.Catalog.Sold(itemID) and "vendor" or "ah")
+end
+
+function Shopping.SetSource(itemID, source)
+    itemID = tonumber(itemID)
+    if not itemID or (source ~= "ah" and source ~= "vendor") or Shopping.Source(itemID) == source then return false end
+    store().source[itemID] = source
+    changed()
+    return true
+end
+
 local function addMaterial(out, id, amount)
     out[id] = (out[id] or 0) + amount
 end
@@ -210,7 +224,8 @@ function Shopping.Lines()
             local composite = tostring(material.id) .. "\0" .. tostring(entry.forKey or "")
             local line = demands[composite]
             if not line then
-                line = { id = material.id, forKey = entry.forKey, need = 0, sources = {}, order = #order + 1 }
+                line = { id = material.id, forKey = entry.forKey, source = Shopping.Source(material.id), need = 0,
+                    sources = {}, order = #order + 1 }
                 demands[composite] = line
                 order[#order + 1] = line
             end
@@ -231,7 +246,7 @@ function Shopping.Lines()
     end
     local current = currentKey()
     for _, line in ipairs(order) do
-        local char, bank, bags, mail = inventory(line.forKey, line.id)
+        local _, bank, bags, mail = inventory(line.forKey, line.id)
         -- Lo comprado cuenta lo compre quien lo compre, para no comprarlo dos veces.
         local bought = 0
         for key in pairs(store().bought) do bought = bought + pending(store().bought, key, line.id) end

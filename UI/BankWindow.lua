@@ -665,7 +665,7 @@ function BankWindow:Refresh()
         hideSelector()
         frame.searchBox:Hide()
         frame.moneyLabel:Hide()
-        frame:SetHeight(HEIGHT)
+        frame:SetSize(PB.UI.ShoppingView.WIDTH, PB.UI.ShoppingView.HEIGHT)
         setTitle(L.SHOPPING_TITLE)
         PB.UI.ShoppingView:Show(frame)
         return

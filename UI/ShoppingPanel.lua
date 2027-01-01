@@ -96,7 +96,7 @@ function Panel:Refresh(mode)
         if mode == "mail" then
             local amount = PB.ShoppingGame.Sendable(line)
             if amount > 0 then list[#list + 1] = { line = line, amount = amount, mail = true } end
-        elseif (line.missing or 0) > 0 then list[#list + 1] = { line = line, amount = line.missing } end
+        elseif line.source == "ah" and (line.missing or 0) > 0 then list[#list + 1] = { line = line, amount = line.missing } end
     end
     local preparedRecipients = {}
     for index, data in ipairs(list) do

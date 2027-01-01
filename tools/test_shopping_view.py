@@ -27,8 +27,8 @@ def main():
     check(lua.eval("#PB_NS.Shopping.List() == 1 and PB_NS.Shopping.List()[1].kind == 'recipe' and PB_NS.Shopping.List()[1].qty == 2"),
           "a recipe can be added with its requested product quantity")
     lua.execute("PB_NS.Shopping.Add('item', 2319, 1, PB_NS.DB.GetCharKey()); SHOP:Refresh()")
-    check(lua.eval("(function() local n=0 for _, r in ipairs(SHOP.rows) do if r.shown and r.header then n=n+1 end end return n end)()") == 1,
-          "multiple entries for one character share one heading")
+    check(lua.eval("(function() local n=0 for _, r in ipairs(SHOP.rows) do if r.shown and r.entry then n=n+1 end end return n end)()") == 2,
+          "each product has its own heading row")
     lua.execute("for _, e in ipairs(PB_NS.Shopping.List()) do if e.kind == 'item' then PB_NS.Shopping.Remove(e.id); break end end")
     check(lua.eval("(function() local n=0 for _, r in ipairs(SHOP.rows) do if r.shown and r.data and r.data.type == 'material' then n=n+1 end end return n >= 1 end)()"),
           "recipe materials appear below the entry")
@@ -49,12 +49,27 @@ def main():
     lua.eval("function(code) assert(loadstring(code))('PocketBankDev', PB_NS) end")(catalog)
     lua.execute("PocketBankDB.shopping.entries = {}; PB_NS.Shopping.Add('recipe', 990002, 2, PB_NS.DB.GetCharKey()); SHOP:Refresh()")
     lua.execute("function RowsOfType(t) local out = {} for _, r in ipairs(SHOP.rows) do if r.shown and r.data and r.data.type == t then out[#out + 1] = r end end return out end")
-    lua.execute("local r = RowsOfType('material')[1]; r.parts.scripts.OnClick(r.parts)")
+    lua.execute("local r = RowsOfType('material')[1]; r.choices.craft.scripts.OnClick(r.choices.craft)")
     check(lua.eval("#RowsOfType('group') == 1 and RowsOfType('material')[1].data.itemID == 900003 and RowsOfType('material')[1].data.amount == 8"),
-          "buying parts keeps the parent row and lists its components")
-    lua.execute("local r = RowsOfType('group')[1]; r.parts.scripts.OnClick(r.parts)")
+          "crafting a material keeps its row and lists its components")
+    check(lua.eval("RowsOfType('group')[1].choices.craft.selected and not RowsOfType('group')[1].choices.ah.selected"),
+          "the craft selector stays lit")
+    lua.execute("local r = RowsOfType('group')[1]; r.choices.ah.scripts.OnClick(r.choices.ah)")
     check(lua.eval("#RowsOfType('group') == 0 and RowsOfType('material')[1].data.itemID == 900002"),
-          "the parent row goes back to buying the item")
+          "the material goes back to the auction house")
+    lua.execute("local r = RowsOfType('material')[1]; r.choices.vendor.scripts.OnClick(r.choices.vendor)")
+    check(lua.eval("PB_NS.Shopping.Source(900002) == 'vendor' and PB_NS.Shopping.Lines()[1].source == 'vendor' and RowsOfType('material')[1].choices.vendor.selected"),
+          "the chosen place to buy is remembered")
+    lua.execute("SHOP.controls.tabs.vendor.scripts.OnClick()")
+    check(lua.eval("#RowsOfType('total') == 1 and RowsOfType('total')[1].data.amount == 8"),
+          "the vendor tab adds up what is bought there")
+    lua.execute("local r = RowsOfType('total')[1]; r.choices.ah.scripts.OnClick(r.choices.ah)")
+    check(lua.eval("#RowsOfType('total') == 0"), "moving it to the auction house empties the vendor tab")
+    lua.execute("SHOP.controls.tabs.ah.scripts.OnClick()")
+    check(lua.eval("#RowsOfType('total') == 1"), "the auction tab lists it")
+    lua.execute("SHOP.controls.tabs.product.scripts.OnClick()")
+    check(lua.eval("PB_NS.Catalog.UsedIn(900002) == 1 and (function() local f = PB_NS.Catalog.Search('', 30, 164) for _, r in ipairs(f) do if r.profession == nil or r.kind ~= 'recipe' then return false end end return #f > 0 end)()"),
+          "a profession can be browsed without typing")
     # Every other tab, including the ones that return early, hides the list.
     for tab in (1, 5):
         lua.execute(f"SHOPBOX.sideTabs[6].scripts.OnClick(); SHOPBOX.sideTabs[{tab}].scripts.OnClick()")

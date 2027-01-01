@@ -85,7 +85,12 @@ def main():
             if es or en:
                 lines.append(f"{sid}\t{product}\t{amount}\t{prof}\t{es}\t{en}\t" +
                              ",".join(f"{i}:{n}" for i, n in reagents))
-        lines += ["    ]],", "    professions = {"]
+        # Materials any merchant sells in unlimited stock for coins.
+        reagent_ids = {i for row in recipes_out for i, _ in row[6]}
+        sold = [int(i) for i, in db.execute(
+            "SELECT item_id FROM v_vendedor_objeto WHERE existencias IS NULL AND coste_extra IS NULL "
+            "GROUP BY item_id HAVING COUNT(DISTINCT npc_id) >= 3 ORDER BY item_id") if int(i) in reagent_ids]
+        lines += ["    ]],", "    vendor = [[" + ",".join(map(str, sold)) + "]],", "    professions = {"]
         for prof_id, (es, en) in sorted(professions.items()):
             lines.append(f"        [{prof_id}] = {{ {lua_string(es)}, {lua_string(en)} }},")
         lines += ["    },", "}", ""]
