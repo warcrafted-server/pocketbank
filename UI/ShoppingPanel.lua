@@ -5,6 +5,36 @@ local Panel = {}
 PB.UI.ShoppingPanel = Panel
 
 local frame, rows = nil, {}
+local WIDTH, ROW, CONTENT = 338, 40, 288
+local PORTRAIT = "Interface\\Icons\\INV_Scroll_03"
+
+local function art(texture, name, alpha)
+    if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(name) then
+        texture:SetAtlas(name)
+    else
+        texture:SetColorTexture(1, 1, 1, alpha)
+    end
+end
+
+-- Beside the window that opened it and as tall, unless the player moved it.
+local function place(mode)
+    frame:ClearAllPoints()
+    local settings = type(PocketBankDB) == "table" and PocketBankDB.settings
+    local pos = settings and settings.shoppingPanelMoved
+    local host
+    if mode == "mail" then host = MailFrame else host = AuctionHouseFrame end
+    if type(pos) == "table" then
+        frame:SetSize(WIDTH, 424)
+        frame:SetPoint(pos[1], UIParent, pos[2], pos[3], pos[4])
+    elseif host then
+        frame:SetWidth(WIDTH)
+        frame:SetPoint("TOPLEFT", host, "TOPRIGHT", 12, 0)
+        frame:SetPoint("BOTTOMLEFT", host, "BOTTOMRIGHT", 12, 0)
+    else
+        frame:SetSize(WIDTH, 424)
+        frame:SetPoint("CENTER", UIParent, "CENTER", 280, 0)
+    end
+end
 
 local function safe(fn, ...)
     if type(fn) ~= "function" then return false end
@@ -40,10 +70,13 @@ local function tooltip(owner, label)
 end
 
 local function create()
-    local ok, f = pcall(CreateFrame, "Frame", "PocketBankShoppingPanel", UIParent, "BasicFrameTemplateWithInset")
+    -- The same frame as the mailbox and the auction house.
+    local ok, f = pcall(CreateFrame, "Frame", "PocketBankShoppingPanel", UIParent, "PortraitFrameTemplate")
     if not ok or not f then f = CreateFrame("Frame", "PocketBankShoppingPanel", UIParent, "BasicFrameTemplate") end
     frame = f
-    frame:SetSize(320, 320)
+    -- Above other bars on screen, which would otherwise show through it.
+    frame:SetFrameStrata("HIGH")
+    frame:SetToplevel(true)
     frame:SetMovable(true); frame:EnableMouse(true); frame:RegisterForDrag("LeftButton")
     frame:SetScript("OnDragStart", function(self) safe(self.StartMoving, self) end)
     frame:SetScript("OnDragStop", function(self)
@@ -51,38 +84,59 @@ local function create()
         if type(PocketBankDB) == "table" then
             local point, _, relativePoint, x, y = self:GetPoint(1)
             PocketBankDB.settings = PocketBankDB.settings or {}
-            PocketBankDB.settings.shoppingPanelPosition = { point, relativePoint, x, y }
+            PocketBankDB.settings.shoppingPanelMoved = { point, relativePoint, x, y }
         end
     end)
     if not (type(frame.SetTitle) == "function" and pcall(frame.SetTitle, frame, PB.L.SHOPPING_TITLE))
         and frame.TitleText then
         frame.TitleText:SetText(PB.L.SHOPPING_TITLE)
     end
-    local settings = type(PocketBankDB) == "table" and PocketBankDB.settings
-    local pos = settings and settings.shoppingPanelPosition
-    if type(pos) == "table" then frame:SetPoint(pos[1], UIParent, pos[2], pos[3], pos[4])
-    else frame:SetPoint("CENTER", UIParent, "CENTER", 280, 0) end
-    frame.scroll = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
-    frame.scroll:SetPoint("TOPLEFT", 12, -32); frame.scroll:SetPoint("BOTTOMRIGHT", -30, 12)
-    frame.content = CreateFrame("Frame", nil, frame.scroll)
-    frame.content:SetSize(278, 1); frame.scroll:SetScrollChild(frame.content)
-    frame.empty = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    frame.empty:SetPoint("CENTER", 0, -8); frame.empty:SetWidth(270)
+    if type(frame.SetPortraitToAsset) == "function" then pcall(frame.SetPortraitToAsset, frame, PORTRAIT) end
+
+    local okInset, inset = pcall(CreateFrame, "Frame", nil, frame, "InsetFrameTemplate")
+    if not okInset or not inset then inset = CreateFrame("Frame", nil, frame) end
+    inset:SetPoint("TOPLEFT", 8, -64); inset:SetPoint("BOTTOMRIGHT", -6, 6)
+    local back = inset:CreateTexture(nil, "BACKGROUND", nil, 1)
+    back:SetPoint("TOPLEFT", 3, -3); back:SetPoint("BOTTOMRIGHT", -3, 3)
+    art(back, "auctionhouse-background-index", 0)
+
+    local okScroll, scroll = pcall(CreateFrame, "ScrollFrame", nil, inset, "ScrollFrameTemplate")
+    if not okScroll or not scroll then scroll = CreateFrame("ScrollFrame", nil, inset, "UIPanelScrollFrameTemplate") end
+    frame.scroll = scroll
+    scroll:SetPoint("TOPLEFT", 6, -6); scroll:SetPoint("BOTTOMRIGHT", -26, 6)
+    frame.content = CreateFrame("Frame", nil, scroll)
+    frame.content:SetSize(CONTENT, 1); scroll:SetScrollChild(frame.content)
+    local words = CreateFrame("Frame", nil, inset)
+    words:SetAllPoints()
+    frame.empty = words:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+    frame.empty:SetPoint("CENTER"); frame.empty:SetWidth(CONTENT - 20)
     frame.empty:SetText(PB.L.SHOPPING_NOTHING)
 end
 
 local function row(index)
     local b = CreateFrame("Frame", nil, frame.content)
-    b:SetSize(276, 36)
+    b:SetSize(CONTENT, ROW)
     b:EnableMouse(true)
-    b.icon = b:CreateTexture(nil, "ARTWORK"); b.icon:SetSize(28, 28); b.icon:SetPoint("LEFT", 2, 0)
+    local stripe = b:CreateTexture(nil, "BACKGROUND")
+    stripe:SetAllPoints()
+    art(stripe, "auctionhouse-rowstripe-1", 0.05)
+    stripe:SetShown(index % 2 == 0)
+    local glow = b:CreateTexture(nil, "HIGHLIGHT")
+    glow:SetAllPoints()
+    art(glow, "auctionhouse-ui-row-highlight", 0.08)
+    glow:SetBlendMode("ADD")
+    b.icon = b:CreateTexture(nil, "ARTWORK"); b.icon:SetSize(30, 30); b.icon:SetPoint("LEFT", 4, 0)
+    local border = b:CreateTexture(nil, "OVERLAY")
+    border:SetTexture("Interface\\Common\\WhiteIconFrame")
+    border:SetVertexColor(0.45, 0.45, 0.45)
+    border:SetAllPoints(b.icon)
     b.action = CreateFrame("Button", nil, b, "UIPanelButtonTemplate")
-    b.action:SetSize(100, 22); b.action:SetPoint("RIGHT", -2, 0)
+    b.action:SetSize(108, 22); b.action:SetPoint("RIGHT", -4, 0)
     b.label = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    b.label:SetPoint("TOPLEFT", 36, -4); b.label:SetPoint("TOPRIGHT", -108, -4); b.label:SetJustifyH("LEFT")
+    b.label:SetPoint("TOPLEFT", 40, -6); b.label:SetPoint("TOPRIGHT", -116, -6); b.label:SetJustifyH("LEFT")
     b.label:SetWordWrap(false)
     b.detail = b:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    b.detail:SetPoint("TOPLEFT", 36, -20); b.detail:SetPoint("TOPRIGHT", -108, -20); b.detail:SetJustifyH("LEFT")
+    b.detail:SetPoint("TOPLEFT", 40, -22); b.detail:SetPoint("TOPRIGHT", -116, -22); b.detail:SetJustifyH("LEFT")
     b.detail:SetWordWrap(false)
     rows[index] = b
     return b
@@ -125,7 +179,7 @@ function Panel:Refresh(mode)
         end
         tooltip(b, item and item.name or tostring(data.line.id))
         tooltip(b.action, data.mail and PB.L.SHOPPING_PREPARE or PB.L.SHOPPING_FIND)
-        b:Show(); y = y + 36
+        b:Show(); y = y + ROW
     end
     for i = #list + 1, #rows do rows[i]:Hide() end
     frame.empty:SetShown(#list == 0)
@@ -138,7 +192,7 @@ function Panel:Event(event)
         local mode = event == "MAIL_SHOW" and "mail" or "auction"
         if not enabled() then return end
         if not frame then create() end
-        frame.mode = mode; frame:Show()
+        frame.mode = mode; place(mode); frame:Show()
         if self:Refresh(mode) == 0 then frame:Hide() end
     elseif event == "AUCTION_HOUSE_CLOSED" or event == "MAIL_CLOSED" then
         if frame then frame:Hide() end

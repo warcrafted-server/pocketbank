@@ -25,10 +25,10 @@ local SHORTCUTS = { 1, 5, 10, 20 }
 local PROFESSIONS = { 164, 165, 197, 202, 171, 333, 185, 129 }
 local QUESTION = "Interface\\Icons\\INV_Misc_QuestionMark"
 local CHECK = "Interface\\RaidFrame\\ReadyCheck-Ready"
+local MONEY_WIDTH = 150
 local ICON_BORDER = "Interface\\Common\\WhiteIconFrame"
 local ROW_GLOW = "Interface\\QuestFrame\\UI-QuestTitleHighlight"
 local COLUMN_ART = "Interface\\FriendsFrame\\WhoFrame-ColumnTabs"
-local ROCK = 374155
 
 local ui = { results = {}, materials = {}, rows = {}, chips = {}, tabs = {} }
 ShoppingView.rows = ui.rows
@@ -165,8 +165,24 @@ local function template(kind, parent, name)
     return CreateFrame(kind, nil, parent), false
 end
 
-local function inset(parent)
-    return (template("Frame", parent, "InsetFrameTemplate"))
+-- A sunken panel with the auction house's own background.
+local function inset(parent, art)
+    local frame = template("Frame", parent, "InsetFrameTemplate")
+    if art then
+        local back = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
+        back:SetPoint("TOPLEFT", 3, -3)
+        back:SetPoint("BOTTOMRIGHT", -3, 3)
+        atlas(back, art, 0, 0, 0, 0.35)
+    end
+    return frame
+end
+
+local function rowStripe(row, index)
+    local stripe = row:CreateTexture(nil, "BACKGROUND")
+    stripe:SetAllPoints()
+    atlas(stripe, "auctionhouse-rowstripe-1", 1, 1, 1, 0.05)
+    stripe:SetShown(index % 2 == 0)
+    return stripe
 end
 
 local function itemIcon(parent, size)
@@ -191,9 +207,8 @@ end
 local function rowGlow(row)
     local glow = row:CreateTexture(nil, "HIGHLIGHT")
     glow:SetAllPoints()
-    glow:SetTexture(ROW_GLOW)
+    atlas(glow, "auctionhouse-ui-row-highlight", 1, 1, 1, 0.08)
     glow:SetBlendMode("ADD")
-    glow:SetAlpha(0.6)
     return glow
 end
 
@@ -307,8 +322,10 @@ local function recipientControl(parent, apply)
 end
 
 local function numberBox(parent, width, onChanged)
-    local box = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
-    box:SetSize(width, 24)
+    local box, native = template("EditBox", parent, "LargeInputBoxTemplate")
+    if not native then box = CreateFrame("EditBox", nil, parent, "InputBoxTemplate") end
+    box:SetSize(width, native and 30 or 24)
+    box:SetFontObject("GameFontHighlight")
     box:SetAutoFocus(false)
     box:SetNumeric(true)
     box:SetMaxLetters(4)
@@ -427,9 +444,7 @@ local function createResult(index)
     local b = CreateFrame("Button", nil, ui.resultList)
     b:SetSize(RESULT_WIDTH, RESULT_HEIGHT)
     b:SetPoint("TOPLEFT", 0, -(index - 1) * RESULT_HEIGHT)
-    local stripe = b:CreateTexture(nil, "BACKGROUND")
-    stripe:SetAllPoints()
-    stripe:SetColorTexture(1, 1, 1, index % 2 == 0 and 0.05 or 0)
+    rowStripe(b, index)
     b.chosen = b:CreateTexture(nil, "BORDER")
     b.chosen:SetAllPoints()
     b.chosen:SetTexture(ROW_GLOW)
@@ -562,13 +577,12 @@ end
 
 local function createRow(index)
     local row = CreateFrame("Button", nil, ui.list)
-    row.stripe = row:CreateTexture(nil, "BACKGROUND")
-    row.stripe:SetAllPoints()
+    row.stripe = rowStripe(row, index)
     -- Band behind each product, as the category headers of the client.
     row.band = row:CreateTexture(nil, "BORDER")
     row.band:SetPoint("TOPLEFT", 0, -2)
     row.band:SetPoint("BOTTOMRIGHT", 0, 2)
-    atlas(row.band, "Legacy-Challenge-Cards-Bar", 0.25, 0.17, 0.07, 0.9)
+    atlas(row.band, "auctionhouse-ui-row-select", 1, 1, 1, 0.1)
     rowGlow(row)
     row.big = text(row, "GameFontNormalLarge", "CENTER")
     row.under = text(row, "GameFontDisableSmall", "CENTER")
@@ -614,8 +628,8 @@ local function createRow(index)
 
     row.choices = {}
     for _, source in ipairs({ "ah", "vendor", "craft" }) do
-        local b = CreateFrame("CheckButton", nil, row, "UIRadioButtonTemplate")
-        b:SetSize(22, 22)
+        local b = CreateFrame("CheckButton", nil, row, "UICheckButtonTemplate")
+        b:SetSize(26, 26)
         b:SetPoint("CENTER", row, "RIGHT", -COLUMN[source], 0)
         -- The whole column cell answers, not only the small circle.
         b:SetHitRectInsets(-24, -24, -9, -9)
@@ -745,7 +759,7 @@ local function fillRow(row, data, index)
     row.entry = kind == "entry" and data.entry or false
     local isEntry, isMaterial = kind == "entry", kind == "material" or kind == "group"
     row.band:SetShown(isEntry)
-    row.stripe:SetColorTexture(1, 1, 1, not isEntry and index % 2 == 0 and 0.05 or 0)
+    row.stripe:SetShown(not isEntry and index % 2 == 0)
     row.remove:SetShown(isEntry)
     row.plus:SetShown(isEntry)
     row.minus:SetShown(isEntry)
@@ -857,7 +871,7 @@ local function refreshList()
         ui.rows[index]:Hide()
     end
     local summary = tab == "product" and #products > 0
-    local bottom = summary and 54 or 30
+    local bottom = 26
     ui.listPane:ClearAllPoints()
     ui.listPane:SetPoint("TOPLEFT", 0, -30)
     ui.listPane:SetPoint("BOTTOMRIGHT", 0, bottom)
@@ -883,6 +897,9 @@ local function refreshList()
         line:SetText(line.title .. ": |cffffffff" .. values[i] .. "|r")
     end
     ui.summaryBar:SetShown(summary and not searching())
+    ui.moneyBar:SetShown(not searching())
+    ui.statusBar:SetShown(not searching())
+    if GetMoney and GetCoinTextureString then ui.money:SetText(GetCoinTextureString(GetMoney() or 0)) end
 end
 
 ---------------------------------------------------------------------------
@@ -901,7 +918,7 @@ local function chip(label, value)
 end
 
 local function createCard()
-    local card = inset(ui.area)
+    local card = inset(ui.area, "auctionhouse-background-sell-left")
     card:SetPoint("TOPLEFT", SIDE_WIDTH + 4, -CARD_TOP)
     card:SetPoint("BOTTOMRIGHT", 0, 0)
     ui.card = card
@@ -949,20 +966,6 @@ local function createCard()
     ui.add:SetPoint("BOTTOM", 0, 8)
 end
 
-local function background(area, parent)
-    local rock = area:CreateTexture(nil, "BACKGROUND", nil, -2)
-    rock:SetTexture(ROCK, "REPEAT", "REPEAT")
-    rock:SetHorizTile(true)
-    rock:SetVertTile(true)
-    rock:SetPoint("TOPLEFT", parent, "TOPLEFT", 2, -21)
-    rock:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -2, 2)
-    local streaks = area:CreateTexture(nil, "BORDER")
-    atlas(streaks, "_UI-Frame-TopTileStreaks", 0, 0, 0, 0)
-    streaks:SetPoint("TOPLEFT", parent, "TOPLEFT", 4, -21)
-    streaks:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -4, -21)
-    streaks:SetHeight(43)
-end
-
 local function createSearch(parent)
     local area = ui.area
     ui.search = CreateFrame("EditBox", nil, area, "SearchBoxTemplate")
@@ -978,7 +981,7 @@ local function createSearch(parent)
         if ui.results[1] then choose(ui.results[1].result) end
     end)
 
-    ui.side = inset(area)
+    ui.side = inset(area, "auctionhouse-background-categories")
     ui.side:SetPoint("TOPLEFT", 0, -2)
     ui.side:SetPoint("BOTTOMLEFT", 0, 0)
     ui.side:SetWidth(SIDE_WIDTH)
@@ -989,7 +992,7 @@ local function createSearch(parent)
     end
     chip(L.SHOPPING_MATERIALS, "materials")
 
-    ui.resultPane = inset(area)
+    ui.resultPane = inset(area, "auctionhouse-background-summarylist")
     ui.resultScroll, ui.resultList = scrollArea(ui.resultPane, RESULT_WIDTH)
     ui.resultScroll:SetPoint("TOPLEFT", 5, -5)
     ui.resultScroll:SetWidth(RESULT_WIDTH)
@@ -1000,14 +1003,14 @@ end
 
 local function createList()
     local area = ui.area
-    ui.listPane = inset(area)
+    ui.listPane = inset(area, "auctionhouse-background-index")
     for i, key in ipairs({ "product", "ah", "vendor" }) do
         local b = panelTab(area, function()
             tab = key
             ShoppingView:Refresh()
         end)
         if i == 1 then
-            b:SetPoint("BOTTOMLEFT", ui.listPane, "TOPLEFT", 60, -2)
+            b:SetPoint("BOTTOMLEFT", ui.listPane, "TOPLEFT", 8, -2)
         else
             b:SetPoint("LEFT", ui.tabs[i == 2 and "product" or "ah"], "RIGHT", 2, 0)
         end
@@ -1031,32 +1034,36 @@ local function createList()
     ui.empty:SetWidth(WIDTH - 80)
     ui.empty:SetWordWrap(true)
 
-    -- Totals in the gold-edged strip that native windows use for money.
-    local bar = CreateFrame("Frame", nil, area)
-    bar:SetSize(WIDTH, 20)
-    bar:SetPoint("BOTTOMLEFT", 0, 29)
-    local ok, edge = pcall(CreateFrame, "Frame", nil, bar, "ThinGoldEdgeTemplate")
-    if ok and edge then
-        edge:SetPoint("TOPLEFT")
-        edge:SetPoint("BOTTOMRIGHT")
-    end
-    ui.summaryBar = bar
-    -- The edge is a child frame, so the text needs one above it.
-    local words = CreateFrame("Frame", nil, bar)
+    -- Bottom bar of the auction house: your gold, then the totals.
+    ui.moneyBar = inset(area)
+    ui.moneyBar:SetSize(MONEY_WIDTH, 24)
+    ui.moneyBar:SetPoint("BOTTOMLEFT", 0, 0)
+    ui.money = text(ui.moneyBar, "GameFontHighlight", "RIGHT")
+    ui.money:SetPoint("RIGHT", -8, 0)
+    ui.statusBar = inset(area)
+    ui.statusBar:SetPoint("BOTTOMLEFT", MONEY_WIDTH + 2, 0)
+    ui.statusBar:SetPoint("BOTTOMRIGHT", 0, 0)
+    ui.statusBar:SetHeight(24)
+    local words = CreateFrame("Frame", nil, ui.statusBar)
     words:SetAllPoints()
-    words:SetFrameLevel(bar:GetFrameLevel() + 3)
+    ui.summaryBar = words
     ui.summary = {}
     for i, title in ipairs({ L.SHOPPING_SUM_AH, L.SHOPPING_SUM_CRAFT, L.SHOPPING_SUM_HAVE }) do
-        local line = text(words, "GameFontNormalSmall", "CENTER")
-        line:SetPoint("LEFT", (i - 1) * WIDTH / 3, 0)
-        line:SetWidth(WIDTH / 3)
+        local line = text(words, "GameFontNormalSmall")
+        if i == 1 then
+            line:SetPoint("LEFT", 10, 0)
+        elseif i == 2 then
+            line:SetPoint("CENTER", 24, 0)
+        else
+            line:SetPoint("RIGHT", -10, 0)
+        end
         line.title = title
         ui.summary[i] = line
     end
-    ui.undo = button(area, 130, 22, L.SHOPPING_UNDO, function() PB.Shopping.Undo() end)
-    ui.undo:SetPoint("BOTTOMLEFT", 0, 0)
-    ui.clearDone = button(area, 180, 22, L.SHOPPING_CLEAR_DONE, function() PB.Shopping.ClearDone() end)
-    ui.clearDone:SetPoint("BOTTOMRIGHT", 0, 0)
+    ui.undo = button(area, 90, 22, L.SHOPPING_UNDO, function() PB.Shopping.Undo() end)
+    ui.clearDone = button(area, 160, 22, L.SHOPPING_CLEAR_DONE, function() PB.Shopping.ClearDone() end)
+    ui.clearDone:SetPoint("TOPRIGHT", 0, -4)
+    ui.undo:SetPoint("RIGHT", ui.clearDone, "LEFT", -4, 0)
 end
 
 local function create(parent)
@@ -1065,7 +1072,6 @@ local function create(parent)
     area:SetPoint("BOTTOMRIGHT", RIGHT, BOTTOM)
     ui.area = area
 
-    background(area, parent)
     createSearch(parent)
     createCard()
     createList()

@@ -113,16 +113,93 @@ local function emptySlot()
     end
 end
 
-local function attach(bag, slot, amount, stack, target)
-    local api = C_Container
-    local picked
-    if amount < stack then picked = safe(api.SplitContainerItem, bag, slot, amount)
-    else picked = safe(api.PickupContainerItem, bag, slot) end
-    if not picked or not safe(ClickSendMailItemButton, target) then safe(ClearCursor); return false end
+local function attachedCount(itemID)
+    local total = 0
+    for slot = 1, MAIL_SLOTS do
+        local ok, _, id, _, count = safe(GetSendMailItem, slot)
+        if ok and tonumber(id) == tonumber(itemID) then total = total + (tonumber(count) or 1) end
+    end
+    return total
+end
+
+-- Attaches the whole stack in a bag slot, never keeping more than "amount".
+local function attach(bag, slot, amount)
+    local target = emptySlot()
+    if not target then return false end
+    if not safe(C_Container.PickupContainerItem, bag, slot) or not safe(ClickSendMailItemButton, target) then
+        safe(ClearCursor)
+        return false
+    end
     local ok, has = safe(HasSendMailItem, target)
-    if ok and has then return true end
-    safe(ClearCursor)
-    return false
+    if not ok or not has then safe(ClearCursor); return false end
+    local got, _, _, _, count = safe(GetSendMailItem, target)
+    if got and (tonumber(count) or 0) > amount then
+        safe(ClickSendMailItemButton, target, true)
+        return false
+    end
+    return true
+end
+
+local function slotInfo(bag, slot)
+    local ok, info = safe(C_Container.GetContainerItemInfo, bag, slot)
+    return ok and type(info) == "table" and info or nil
+end
+
+local function freeBagSlot()
+    for bag = 0, 4 do
+        -- Quivers and profession bags do not take every item.
+        local typed, _, family = safe(C_Container.GetContainerNumFreeSlots, bag)
+        if not typed or (family or 0) == 0 then
+            local ok, slots = safe(C_Container.GetContainerNumSlots, bag)
+            for slot = 1, (ok and tonumber(slots) or 0) do
+                if not slotInfo(bag, slot) then return bag, slot end
+            end
+        end
+    end
+end
+
+local preparing = 0
+
+local function chat(text)
+    if DEFAULT_CHAT_FRAME then
+        safe(DEFAULT_CHAT_FRAME.AddMessage, DEFAULT_CHAT_FRAME, "|cffffd100PocketBank:|r " .. text)
+    end
+end
+
+-- The mail takes a whole stack even from a split cursor, so a partial amount has to be
+-- put in an empty bag slot first and attached once the server has moved it.
+local function runJobs(jobs, index, run, complete)
+    local job = jobs[index]
+    if run ~= preparing then return end
+    if not job then
+        if not complete then chat(PB.L.SHOPPING_MAIL_PARTIAL) end
+        return
+    end
+    local function nextJob(done) runJobs(jobs, index + 1, run, complete and done) end
+    if job.amount >= job.stack then return nextJob(attach(job.bag, job.slot, job.amount)) end
+    local bag, slot = freeBagSlot()
+    if not bag then chat(PB.L.SHOPPING_MAIL_NOSPACE); return nextJob(false) end
+    if not safe(C_Container.SplitContainerItem, job.bag, job.slot, job.amount)
+        or not safe(C_Container.PickupContainerItem, bag, slot) then
+        safe(ClearCursor)
+        return nextJob(false)
+    end
+    local tries = 0
+    local function wait()
+        if run ~= preparing then return end
+        local info = slotInfo(bag, slot)
+        if info and not info.isLocked and tonumber(info.stackCount) == job.amount then
+            return nextJob(attach(bag, slot, job.amount))
+        end
+        tries = tries + 1
+        if tries >= 30 or not (C_Timer and C_Timer.After) then return nextJob(false) end
+        C_Timer.After(0.1, wait)
+    end
+    wait()
+end
+
+function Game.CancelMail()
+    preparing = preparing + 1
 end
 
 function Game.PrepareMail(forKey)
@@ -141,27 +218,30 @@ function Game.PrepareMail(forKey)
             safe(SendMailSubjectEditBox.SetText, SendMailSubjectEditBox, PB.L.SHOPPING_MAIL_SUBJECT)
         end
     end
-    local complete = true
+    local jobs, complete, attached = {}, true, {}
     for _, line in ipairs(PB.Shopping.Lines()) do
         local wanted = line.forKey == forKey and Game.Sendable(line) or 0
+        -- What is already in the letter counts, so pressing twice does not send double.
+        attached[line.id] = attached[line.id] or attachedCount(line.id)
+        local used = math.min(wanted, attached[line.id])
+        wanted, attached[line.id] = wanted - used, attached[line.id] - used
         for bag = 0, 5 do
             local ok, slots = safe(C_Container.GetContainerNumSlots, bag)
             for slot = 1, (ok and tonumber(slots) or 0) do
                 if wanted <= 0 then break end
-                local got, info = safe(C_Container.GetContainerItemInfo, bag, slot)
-                if got and type(info) == "table" and tonumber(info.itemID) == line.id and not info.isLocked then
+                local info = slotInfo(bag, slot)
+                if info and tonumber(info.itemID) == line.id and not info.isLocked then
                     local stack = tonumber(info.stackCount) or 1
                     local amount = math.min(wanted, stack)
-                    local target = emptySlot()
-                    if target and attach(bag, slot, amount, stack, target) then wanted = wanted - amount end
+                    jobs[#jobs + 1] = { bag = bag, slot = slot, amount = amount, stack = stack }
+                    wanted = wanted - amount
                 end
             end
         end
         if wanted > 0 then complete = false end
     end
-    if not complete and DEFAULT_CHAT_FRAME then
-        safe(DEFAULT_CHAT_FRAME.AddMessage, DEFAULT_CHAT_FRAME, "|cffffd100PocketBank:|r " .. PB.L.SHOPPING_MAIL_PARTIAL)
-    end
+    preparing = preparing + 1
+    runJobs(jobs, 1, preparing, complete)
     return true
 end
 
@@ -300,6 +380,7 @@ frame:SetScript("OnEvent", function(_, event, ...)
             record(bids[auctionID])
             bids[auctionID] = nil
         end
+    elseif event == "MAIL_CLOSED" then Game.CancelMail()
     elseif event == "MAIL_SEND_SUCCESS" then recordMailSent()
     elseif event == "MAIL_FAILED" then outgoing = nil
     elseif event == "TRADE_SKILL_SHOW" or event == "TRADE_SKILL_LIST_UPDATE" then

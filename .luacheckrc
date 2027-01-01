@@ -21,6 +21,7 @@ read_globals = {
     "IsTradeSkillGuild",
     "IsTradeSkillGuildMember",
     "IsNPCCrafting",
+    "MailFrame",
     "MailFrameTab_OnClick",
     "SendMailNameEditBox",
     "SendMailSubjectEditBox",

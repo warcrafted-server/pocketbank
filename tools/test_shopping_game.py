@@ -42,13 +42,21 @@ def main():
         char.bags = { tabs = {} }
         local mine = PB_NS.DB.GetChar(true)
         mine.bags = { tabs = { { items = { [1] = { id = 2319, count = 2 } } } } }
+        BAGS = { [0] = { 2 } }
         C_Container = {
-            GetContainerNumSlots = function() return 1 end,
+            GetContainerNumSlots = function(bag) return bag <= 1 and 1 or 0 end,
             GetContainerItemInfo = function(bag, slot)
-                if bag == 0 then return { itemID = 2319, stackCount = 2 } end
+                local count = BAGS[bag] and BAGS[bag][slot]
+                if count then return { itemID = 2319, stackCount = count } end
             end,
-            PickupContainerItem = function() CURSOR = 2 end,
-            SplitContainerItem = function(_, _, amount) CURSOR = amount end,
+            PickupContainerItem = function(bag, slot)
+                BAGS[bag] = BAGS[bag] or {}
+                if CURSOR then BAGS[bag][slot], CURSOR = CURSOR, nil
+                else CURSOR, BAGS[bag][slot] = BAGS[bag][slot], nil end
+            end,
+            SplitContainerItem = function(bag, slot, amount)
+                BAGS[bag][slot], CURSOR = BAGS[bag][slot] - amount, amount
+            end,
         }
         ATTACHED, SENT, SENDS = {}, {}, 0
         SendMailNameEditBox = CreateFrame('EditBox')
@@ -57,7 +65,9 @@ def main():
         SendMailSubjectEditBox = CreateFrame('EditBox')
         SendMailSubjectEditBox.GetText = function(self) return self.text or '' end
         SendMailSubjectEditBox.SetText = function(self, text) self.text = text end
-        ClickSendMailItemButton = function(slot) ATTACHED[slot] = CURSOR end
+        ClickSendMailItemButton = function(slot, remove)
+            if remove then ATTACHED[slot] = nil else ATTACHED[slot], CURSOR = CURSOR, nil end
+        end
         HasSendMailItem = function(slot) return ATTACHED[slot] ~= nil end
         GetSendMailItem = function(slot)
             if ATTACHED[slot] then return 'Leather', 2319, 1, ATTACHED[slot], 1 end
@@ -73,18 +83,30 @@ def main():
         fire(PB_NS.ShoppingGame.frame, 'MAIL_SEND_SUCCESS')
     """)
     check(lua.eval("#HOOKS == BUY_HOOKS") is True, "other addons loading never hooks twice")
+    check(lua.eval("ATTACHED[1] == 2 and ATTACHED[2] == nil") is True, "a whole stack is attached as it is")
     check(lua.eval("SendMailNameEditBox.text") == "Alt Two", "mail preparation targets the saved full character name")
     check(lua.eval("SENDS") == 0, "preparing mail never sends it")
     check(lua.eval("PocketBankDB.shopping.transit['Player-2'][2319]") == 2,
           "sent items enter transit only after MAIL_SEND_SUCCESS")
 
     lua.execute("PocketBankDB.shopping.transit['Player-2'][2319] = nil; "
-                "ATTACHED = {}; PB_NS.ShoppingGame.PrepareMail('Player-2'); HOOKS[#HOOKS]('alt two')")
+                "ATTACHED, BAGS = {}, { [0] = { 20 } }; PB_NS.ShoppingGame.PrepareMail('Player-2'); HOOKS[#HOOKS]('alt two')")
     check(lua.eval("PocketBankDB.shopping.transit['Player-2'][2319] == nil") is True,
           "preparing another shipment does not record it before success")
+    check(lua.eval("ATTACHED[1] == 2 and BAGS[0][1] == 18") is True,
+          "only the needed amount is split and attached")
+    lua.execute("PB_NS.ShoppingGame.PrepareMail('Player-2')")
+    check(lua.eval("ATTACHED[2] == nil and BAGS[0][1] == 18") is True,
+          "preparing twice does not attach more than needed")
     lua.execute("PB_NS.ShoppingGame.frame.scripts.OnEvent(PB_NS.ShoppingGame.frame, 'MAIL_SEND_SUCCESS')")
     check(lua.eval("PocketBankDB.shopping.transit['Player-2'][2319]") == 2,
           "MAIL_SEND_SUCCESS records the attached shipment")
+    lua.execute("PocketBankDB.shopping.transit['Player-2'][2319] = nil; ATTACHED, BAGS = {}, { [0] = { 20 }, [1] = { 5 } }; "
+                "BAGS[1][1] = 5; local info = C_Container.GetContainerItemInfo; "
+                "C_Container.GetContainerItemInfo = function(bag, slot) if bag == 1 then return { itemID = 1, stackCount = 5 } end return info(bag, slot) end; "
+                "PB_NS.ShoppingGame.PrepareMail('Player-2'); C_Container.GetContainerItemInfo = info")
+    check(lua.eval("ATTACHED[1] == nil and BAGS[0][1] == 20") is True,
+          "without a free bag slot nothing larger than needed is attached")
 
     lua.execute("PocketBankDB.settings = {}; PB_NS.DB.GetChar(true).bags = { tabs = {} }; "
                 "PocketBankDB.shopping.entries = {}; PocketBankDB.shopping.bought = {}; PocketBankDB.shopping.transit = {}; "
