@@ -21,6 +21,8 @@
 
 It does not need any other addon. In English and Spanish.
 
+**More Campfire Addons:** [Trailwise](https://campfire.techmarc.es/trailwise) · [FishForever](https://campfire.techmarc.es/fishforever) · [VeinAndBloom](https://campfire.techmarc.es/veinandbloom) · [ProfessionWise](https://campfire.techmarc.es/professionwise) · [AllRounder](https://campfire.techmarc.es/allrounder) · [WeHeal](https://campfire.techmarc.es/weheal) · [LuaGuard](https://campfire.techmarc.es/luaguard) · [Best Icon](https://campfire.techmarc.es/besticon). Missing something? [Suggest it](https://campfire.techmarc.es/ideas/pocketbank).
+
 **[Illustrated guide](https://campfire.techmarc.es/pocketbank)** · Free for non-commercial use ([WNCL-1.0](https://github.com/warcrafted-server/pocketbank/blob/main/LICENSE)). Not affiliated with Blizzard Entertainment.
 
 ---
@@ -45,5 +47,7 @@ It does not need any other addon. In English and Spanish.
 **Conviene saber:** las opciones están en Esc → Opciones → AddOns → PocketBank. Ahí también puedes borrar un personaje que ya no uses.
 
 No necesita ningún otro addon. En español e inglés.
+
+**Más addons de Campfire:** [Trailwise](https://campfire.techmarc.es/es/trailwise) · [FishForever](https://campfire.techmarc.es/es/fishforever) · [VeinAndBloom](https://campfire.techmarc.es/es/veinandbloom) · [ProfessionWise](https://campfire.techmarc.es/es/professionwise) · [AllRounder](https://campfire.techmarc.es/es/allrounder) · [WeHeal](https://campfire.techmarc.es/es/weheal) · [LuaGuard](https://campfire.techmarc.es/es/luaguard) · [Best Icon](https://campfire.techmarc.es/es/besticon). ¿Echas algo en falta? [Sugiérelo](https://campfire.techmarc.es/es/ideas/pocketbank).
 
 **[Guía con imágenes](https://campfire.techmarc.es/pocketbank)** · Gratis para uso no comercial ([WNCL-1.0](https://github.com/warcrafted-server/pocketbank/blob/main/LICENSE)). Sin relación con Blizzard Entertainment.

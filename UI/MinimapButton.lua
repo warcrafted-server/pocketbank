@@ -12,6 +12,7 @@ local BORDER = "Interface\\Minimap\\MiniMap-TrackingBorder"
 local BACKGROUND = "Interface\\Minimap\\UI-Minimap-Background"
 local HIGHLIGHT = "Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight"
 local DEFAULT_ANGLE = 225
+local REST_LINES = 5 -- the most rested characters, in the tooltip
 
 local button
 local lastWidth, lastHeight
@@ -113,6 +114,18 @@ local function showTooltip(owner)
     GameTooltip:AddLine(PB.L.MINIMAP_TOOLTIP_LEFT, 1, 1, 1, true)
     GameTooltip:AddLine(PB.L.MINIMAP_TOOLTIP_RIGHT, 1, 1, 1, true)
     GameTooltip:AddLine(PB.L.MINIMAP_TOOLTIP_DRAG, 0.7, 0.7, 0.7, true)
+    local shown = 0
+    for _, entry in ipairs(PB.Rest and PB.Rest.List() or {}) do
+        if shown < REST_LINES and entry.rest and not entry.rest.top then
+            shown = shown + 1
+            if shown == 1 then
+                GameTooltip:AddLine(" ")
+                GameTooltip:AddLine(PB.L.REST, 1, 0.82, 0)
+            end
+            GameTooltip:AddDoubleLine(PB.UI.RestView.Name(entry.char),
+                string.format(PB.L.REST_PERCENT, PB.Rest.Percent(entry.rest)), 1, 1, 1, 1, 1, 1)
+        end
+    end
     for index, entry in ipairs(PB.MailScan and PB.MailScan.Expiring() or {}) do
         if index == 1 then GameTooltip:AddLine(" ") end
         GameTooltip:AddLine(PB.MailScan.ExpiringText(entry), 1, 0.35, 0.25, true)

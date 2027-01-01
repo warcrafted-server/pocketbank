@@ -5,7 +5,7 @@ La publicación es escalonada: una novedad probada en el juego por entrega. Cola
 ## Alta prioridad
 
 - Monedas de cada personaje, con su recuento en el tooltip.
-- Segunda pestaña en la ficha del personaje: profesiones, nivel y XP descansada.
+- Profesiones de cada personaje.
 
 ## Media prioridad
 

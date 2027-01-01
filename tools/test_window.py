@@ -72,6 +72,11 @@ function UnitRace() return "Draenei", "Draenei", 11 end
 function UnitSex() return 2 end
 function UnitFactionGroup() return "Alliance" end
 function UnitLevel() return 16 end
+function UnitXP() return 500 end
+function UnitXPMax() return 1000 end
+function GetXPExhaustion() return 300 end
+function IsResting() return true end
+function IsPlayerAtEffectiveMaxLevel() return false end
 function GetMoney() return 16454 end
 function GetCoinTextureString(v) return "coins:" .. v end
 function GetCursorPosition() return 0, 0 end
@@ -227,7 +232,8 @@ def main():
     check(lua.eval("PocketBankFrame.title") == "Banco de Abel", "reopening keeps the selected character")
 
     # 0.3.0: bags view
-    check(lua.eval("#PocketBankFrame.sideTabs") == 4, "bank, bags, equipment and mail side tabs")
+    check(lua.eval("#PocketBankFrame.sideTabs == 6 and PocketBankFrame.sideTabs[5].view.rest and PocketBankFrame.sideTabs[6].view.shopping"),
+          "bank, bags, equipment, mail, rest and shopping side tabs")
     check(lua.eval("PocketBankFrame.sideTabs[1].selected.shown") is True, "bank tab selected by default")
     lua.execute("""
         PocketBankDB.chars["Player-6947-0000AAAA"].bags = { scanned = 1794871143, tabs = {
@@ -468,6 +474,23 @@ def main():
         PB_NS.UI.BankWindow:Refresh()
     """)
     check(lua.eval("SHOTS") == 1, "the portrait is taken once per opening")
+
+    # The game's own item comparison survives hovering the gear, own or not.
+    lua.execute("""
+        GameTooltip.supportsItemComparison = true
+        for _, name in ipairs({ "SetOwner", "SetHyperlink" }) do GameTooltip[name] = function() end end
+        GameTooltip.SetInventoryItem = function() return true end
+        GEAR_BUTTONS = 0
+        for _, button in ipairs(BUTTONS) do
+            if rawget(button, "slotId") then
+                GEAR_BUTTONS = GEAR_BUTTONS + 1
+                button.scripts.OnEnter(button)
+                button.scripts.OnLeave(button)
+            end
+        end
+    """)
+    check(lua.eval("GEAR_BUTTONS") > 0, "the gear slots were hovered")
+    check(lua.eval("GameTooltip.supportsItemComparison") is True, "hovering own gear keeps the item comparison")
 
     if failures:
         print(f"\n{len(failures)} check(s) failed")
